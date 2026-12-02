@@ -11,8 +11,9 @@
     </a>
 
     <nav class="main-nav" aria-label="Navegación principal">
-      <a href="#practica">Práctica</a>
       <a href="#progreso">Progreso</a>
+      <a href="#practica">Práctica</a>
+      <a href="#practica-guiada">Guía</a>
       <a href="#respuestas">Respuestas</a>
     </nav>
 
@@ -163,8 +164,8 @@
           <h2>Tres señales, una historia</h2>
         </div>
         <p class="section-intro">
-          Los indicadores se calculan con las respuestas registradas. Si todavía no hay datos,
-          muestran cero y se actualizan con cada práctica.
+          Los indicadores se calculan con las respuestas registradas. La app también detecta tu
+          tema más débil y te propone el siguiente paso.
         </p>
       </div>
 
@@ -218,6 +219,135 @@
             }
           </p>
           <p class="stat-hint">Suma de tiempos dividida entre el total.</p>
+        </article>
+      </div>
+
+      <div class="coach-grid">
+        <article
+          class="plan-card"
+          data-testid="plan-card"
+          [attr.data-tone]="recommendation().tone"
+          aria-live="polite"
+        >
+          <div class="plan-top">
+            <p class="eyebrow">Plan de hoy</p>
+            @if (!loading()) {
+              <span class="plan-tone">{{ toneLabel(recommendation().tone) }}</span>
+            }
+          </div>
+
+          @if (loading()) {
+            <div class="plan-loading" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          } @else {
+            <h3>{{ recommendation().headline }}</h3>
+            <p class="plan-reason">{{ recommendation().reason }}</p>
+
+            @if (recommendation().topic) {
+              <dl class="plan-meta">
+                <div>
+                  <dt>Tema foco</dt>
+                  <dd>{{ recommendation().topic }}</dd>
+                </div>
+                <div>
+                  <dt>Error repetido</dt>
+                  <dd>{{ recommendation().error || 'Aún sin registrar' }}</dd>
+                </div>
+              </dl>
+            }
+
+            <p class="plan-action">{{ recommendation().action }}</p>
+            <p class="plan-target">{{ recommendation().target }}</p>
+
+            <div class="plan-actions">
+              <a class="button plan-primary" href="#practica-guiada">Practicar ahora</a>
+              <a class="button button-ghost plan-secondary" href="#practica">Registrar manual</a>
+            </div>
+
+            @if (!hasDemoData()) {
+              <button
+                type="button"
+                class="demo-button"
+                [disabled]="seeding()"
+                (click)="seedDemo()"
+              >
+                {{ seeding() ? 'Cargando ejemplo…' : 'Cargar demo (12 prácticas)' }}
+              </button>
+            }
+          }
+        </article>
+
+        <article class="topics-panel" data-testid="topics-panel">
+          <div class="topics-head">
+            <div>
+              <p class="eyebrow">Por tema</p>
+              <h3>Progreso por tema</h3>
+            </div>
+            <label class="alias-filter">
+              <span>Vista</span>
+              <select [value]="selectedAlias()" (change)="onAliasChange($event)">
+                <option value="todos" [selected]="selectedAlias() === 'todos'">Todos los alias</option>
+                @for (alias of aliases(); track alias) {
+                  <option [value]="alias" [selected]="selectedAlias() === alias">{{ alias }}</option>
+                }
+              </select>
+            </label>
+          </div>
+
+          @if (loading()) {
+            <div class="topic-loading" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          } @else if (topicInsights().length === 0) {
+            <div class="topics-empty">
+              <strong>Aún no hay temas para comparar.</strong>
+              <p>Registra una práctica y aquí aparecerá tu avance por tema.</p>
+            </div>
+          } @else {
+            <div class="topic-list">
+              @for (topic of topicInsights(); track topic.topic) {
+                <article
+                  class="topic-card"
+                  data-testid="topic-card"
+                  [attr.data-mastery]="topic.mastery"
+                >
+                  <div class="topic-card-head">
+                    <div class="topic-name">
+                      <strong>{{ topic.topic }}</strong>
+                      <span>
+                        {{ topic.attempts }}
+                        {{ topic.attempts === 1 ? 'intento' : 'intentos' }}
+                      </span>
+                    </div>
+                    <span class="mastery-badge">{{ masteryLabel(topic.mastery) }}</span>
+                  </div>
+
+                  <div class="topic-bar" aria-hidden="true">
+                    <span [style.width.%]="topic.successRate"></span>
+                  </div>
+
+                  <div class="topic-stats">
+                    <span><strong>{{ topic.successRate }}%</strong> aciertos</span>
+                    <span><strong>{{ topic.averageTime }} s</strong> promedio</span>
+                    <span class="topic-trend" [attr.data-trend]="topic.trend">
+                      {{ trendLabel(topic) }}
+                    </span>
+                  </div>
+
+                  @if (topic.frequentError) {
+                    <p class="topic-error">
+                      <strong>Error:</strong> {{ topic.frequentError }}
+                    </p>
+                  }
+                </article>
+              }
+            </div>
+          }
         </article>
       </div>
     </div>
@@ -441,6 +571,15 @@
     </div>
   </section>
 
+  @if (initialLoadComplete()) {
+    <app-practice-coach
+      [recommendedTopic]="recommendation().topic"
+      [masteryLevel]="recommendation().mastery"
+      [defaultAlias]="practiceAlias()"
+      (saved)="onPracticeSaved($event)"
+    />
+  }
+
   <section id="respuestas" class="section responses-section">
     <div class="container">
       <div class="section-heading responses-heading">
@@ -458,7 +597,7 @@
           }
         </div>
         <p class="sr-only" role="status">Cargando respuestas…</p>
-      } @else if (responses().length === 0) {
+      } @else if (scopedResponses().length === 0) {
         <div class="empty-state" data-testid="empty-state">
           <svg viewBox="0 0 64 64" aria-hidden="true">
             <path d="M32 6l6 18 18 6-18 6-6 18-6-18-18-6 18-6 6-18z" />
@@ -470,7 +609,7 @@
         </div>
       } @else {
         <div class="response-grid">
-          @for (response of responses(); track response.id) {
+          @for (response of scopedResponses(); track response.id) {
             <article
               class="response-card"
               data-testid="response-card"

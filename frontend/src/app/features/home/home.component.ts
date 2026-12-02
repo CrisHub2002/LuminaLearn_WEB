@@ -5,35 +5,29 @@ import {
   ElementRef,
   OnInit,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { concatMap, finalize, from, toArray } from 'rxjs';
+import { DEMO_ALIAS, DEMO_RESPONSES } from '../../core/demo/demo-responses';
 import {
-  AbstractControl,
-  FormBuilder,
-  ReactiveFormsModule,
-  ValidationErrors,
-  ValidatorFn,
-  Validators,
-} from '@angular/forms';
-import { finalize } from 'rxjs';
+  MasteryLevel,
+  RecommendationTone,
+  TopicInsight,
+  buildRecommendation,
+  buildTopicInsights,
+} from '../../core/insights/exercise-insights';
 import { ExerciseResponse, ExerciseResponseRequest } from '../../core/models/exercise-response';
 import { ExerciseResponseService } from '../../core/services/exercise-response.service';
-
-function aliasWithoutEmailOrFullName(): ValidatorFn {
-  return (control: AbstractControl): ValidationErrors | null => {
-    const value = control.value;
-    if (typeof value !== 'string' || value.trim().length === 0) {
-      return null;
-    }
-    return /[\s@]/.test(value) ? { aliasInvalido: true } : null;
-  };
-}
+import { aliasWithoutEmailOrFullName } from '../../core/validators/alias.validator';
+import { PracticeCoachComponent } from './practice-coach/practice-coach.component';
 
 @Component({
   selector: 'app-home',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, PracticeCoachComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -70,23 +64,44 @@ export class HomeComponent implements OnInit {
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
   readonly editingId = signal<number | null>(null);
+  readonly selectedAlias = signal('todos');
+  readonly lastAlias = signal('');
+  readonly seeding = signal(false);
+  readonly initialLoadComplete = signal(false);
 
-  readonly total = computed(() => this.responses().length);
+  readonly aliases = computed(() =>
+    [...new Set(this.responses().map((response) => response.alias))].sort((left, right) =>
+      left.localeCompare(right, 'es'),
+    ),
+  );
+  readonly hasDemoData = computed(() => this.aliases().includes(DEMO_ALIAS));
+  readonly scopedResponses = computed(() => {
+    const alias = this.selectedAlias();
+    return alias === 'todos'
+      ? this.responses()
+      : this.responses().filter((response) => response.alias === alias);
+  });
+  readonly total = computed(() => this.scopedResponses().length);
   readonly correctTotal = computed(
-    () => this.responses().filter((response) => response.correct).length,
+    () => this.scopedResponses().filter((response) => response.correct).length,
   );
   readonly successRate = computed(() => {
     const total = this.total();
     return total === 0 ? 0 : Math.round((this.correctTotal() * 100) / total);
   });
   readonly averageTime = computed(() => {
-    const responses = this.responses();
+    const responses = this.scopedResponses();
     if (responses.length === 0) {
       return 0;
     }
     const totalTime = responses.reduce((sum, response) => sum + response.timeSeconds, 0);
     return Math.round((totalTime / responses.length) * 10) / 10;
   });
+  readonly topicInsights = computed(() => buildTopicInsights(this.scopedResponses()));
+  readonly recommendation = computed(() => buildRecommendation(this.topicInsights()));
+  readonly practiceAlias = computed(() =>
+    this.selectedAlias() === 'todos' ? this.lastAlias() : this.selectedAlias(),
+  );
 
   readonly form = this.formBuilder.nonNullable.group({
     alias: ['', [Validators.required, Validators.maxLength(40), aliasWithoutEmailOrFullName()]],
@@ -100,6 +115,18 @@ export class HomeComponent implements OnInit {
     correct: [false],
   });
 
+  constructor() {
+    effect(() => {
+      if (this.loading()) {
+        return;
+      }
+      const selected = this.selectedAlias();
+      if (selected !== 'todos' && !this.aliases().includes(selected)) {
+        this.selectedAlias.set('todos');
+      }
+    });
+  }
+
   ngOnInit(): void {
     this.loadResponses();
   }
@@ -109,7 +136,12 @@ export class HomeComponent implements OnInit {
     this.error.set(null);
     this.service
       .list()
-      .pipe(finalize(() => this.loading.set(false)))
+      .pipe(
+        finalize(() => {
+          this.loading.set(false);
+          this.initialLoadComplete.set(true);
+        }),
+      )
       .subscribe({
         next: (responses) => this.responses.set(responses),
         error: (error: unknown) =>
@@ -137,6 +169,7 @@ export class HomeComponent implements OnInit {
 
     operation.pipe(finalize(() => this.saving.set(false))).subscribe({
       next: () => {
+        this.lastAlias.set(request.alias);
         this.notice.set(
           id === null
             ? 'Práctica registrada. Tus indicadores ya están actualizados.'
@@ -148,6 +181,46 @@ export class HomeComponent implements OnInit {
       error: (error: unknown) =>
         this.error.set(this.errorMessage(error, 'No pudimos guardar la respuesta.')),
     });
+  }
+
+  onPracticeSaved(alias: string): void {
+    this.lastAlias.set(alias);
+    this.notice.set('Práctica guiada registrada. Tu plan y tus indicadores se actualizaron.');
+    this.loadResponses();
+  }
+
+  onAliasChange(event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    this.selectedAlias.set(select.value);
+  }
+
+  seedDemo(): void {
+    if (this.seeding() || this.hasDemoData()) {
+      return;
+    }
+
+    this.seeding.set(true);
+    this.error.set(null);
+    this.notice.set(null);
+
+    from(DEMO_RESPONSES)
+      .pipe(
+        concatMap((request) => this.service.create(request)),
+        toArray(),
+        finalize(() => this.seeding.set(false)),
+      )
+      .subscribe({
+        next: () => {
+          this.selectedAlias.set(DEMO_ALIAS);
+          this.notice.set('12 prácticas de ejemplo cargadas. Explora el plan y el progreso por tema.');
+          this.loadResponses();
+        },
+        error: (error: unknown) => {
+          const message = this.errorMessage(error, 'No pudimos cargar los datos de ejemplo.');
+          this.loadResponses();
+          this.error.set(message);
+        },
+      });
   }
 
   edit(response: ExerciseResponse): void {
@@ -213,6 +286,45 @@ export class HomeComponent implements OnInit {
 
   formatDate(value: string): string {
     return this.dateFormatter.format(new Date(value));
+  }
+
+  masteryLabel(mastery: MasteryLevel): string {
+    switch (mastery) {
+      case 'reforzar':
+        return 'Reforzar';
+      case 'practica':
+        return 'En práctica';
+      case 'dominado':
+        return 'Dominado';
+      case 'inicial':
+        return 'Inicial';
+    }
+  }
+
+  trendLabel(topic: TopicInsight): string {
+    switch (topic.trend) {
+      case 'mejorando':
+        return `↑ +${topic.trendDelta} pts`;
+      case 'bajando':
+        return `↓ ${Math.abs(topic.trendDelta)} pts`;
+      case 'estable':
+        return '→ Sin cambio';
+      case 'sin-datos':
+        return 'Aún sin tendencia';
+    }
+  }
+
+  toneLabel(tone: RecommendationTone): string {
+    switch (tone) {
+      case 'alta':
+        return 'Prioridad alta';
+      case 'media':
+        return 'Prioridad media';
+      case 'baja':
+        return 'Mantener';
+      case 'sin-datos':
+        return 'Primer paso';
+    }
   }
 
   private buildRequest(): ExerciseResponseRequest {

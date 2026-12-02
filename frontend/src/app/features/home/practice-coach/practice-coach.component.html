@@ -1,0 +1,149 @@
+<section id="practica-guiada" class="section guided-section">
+  <div class="container guided-grid">
+    <div class="guided-copy">
+      <p class="eyebrow">Práctica guiada</p>
+      <h2>Un ejercicio a la vez, con una pista.</h2>
+      <p>
+        La app elige un ejercicio según tu tema foco. Responde, recibe retroalimentación y guarda
+        el intento sin llenar otro formulario.
+      </p>
+
+      <ol class="guided-steps">
+        <li>
+          <span>1</span>
+          <div>
+            <strong>Lee el ejercicio.</strong>
+            <p>El nivel se ajusta a tu avance: fácil, medio o difícil.</p>
+          </div>
+        </li>
+        <li>
+          <span>2</span>
+          <div>
+            <strong>Elige una respuesta.</strong>
+            <p>Si fallas, la app guarda la pista del error para tu diagnóstico.</p>
+          </div>
+        </li>
+        <li>
+          <span>3</span>
+          <div>
+            <strong>Mira el resultado.</strong>
+            <p>El intento se registra y tus indicadores se actualizan al instante.</p>
+          </div>
+        </li>
+      </ol>
+
+      @if (exercise()?.topic; as topic) {
+        <p class="guided-hint">Estás practicando <strong>{{ topic }}</strong>.</p>
+      } @else {
+        <p class="guided-hint">Elige una respuesta para empezar.</p>
+      }
+    </div>
+
+    <article
+      class="guided-card"
+      data-testid="practice-card"
+      (click)="startTimerIfNeeded()"
+      (focusin)="startTimerIfNeeded()"
+    >
+      @if (exercise(); as current) {
+        <header class="guided-head">
+          <div class="guided-tags">
+            <span class="guided-topic">{{ current.topic }}</span>
+            <span class="guided-difficulty">{{ difficultyLabel(current.difficulty) }}</span>
+          </div>
+          <span class="guided-timer" aria-label="Tiempo transcurrido">{{ elapsedSeconds() }} s</span>
+        </header>
+
+        <p class="guided-statement">{{ current.statement }}</p>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <fieldset class="guided-options" [disabled]="feedback() !== null">
+            <legend>Elige tu respuesta</legend>
+            @for (option of current.options; track $index; let i = $index) {
+              <label class="guided-option" [class.is-selected]="form.controls.option.value === i">
+                <input type="radio" formControlName="option" [value]="i" />
+                <span>{{ option }}</span>
+              </label>
+            }
+          </fieldset>
+
+          @if (form.controls.option.invalid && form.controls.option.touched) {
+            <p class="field-error">Elige una opción para continuar.</p>
+          }
+
+          <div class="guided-alias field">
+            <label for="practiceAlias">
+              Alias para guardar <span class="required" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="practiceAlias"
+              type="text"
+              formControlName="alias"
+              maxlength="40"
+              autocomplete="off"
+              placeholder="ej. luna_42"
+              [attr.aria-invalid]="form.controls.alias.invalid && form.controls.alias.touched"
+              [attr.aria-describedby]="
+                form.controls.alias.invalid && form.controls.alias.touched
+                  ? 'practice-alias-error'
+                  : 'practice-alias-help'
+              "
+            />
+            <span class="field-help" id="practice-alias-help">
+              Sin @ ni espacios. No uses tu nombre completo.
+            </span>
+            @if (form.controls.alias.invalid && form.controls.alias.touched) {
+              <p class="field-error" id="practice-alias-error">
+                @if (form.controls.alias.hasError('required')) {
+                  El alias es obligatorio.
+                } @else if (form.controls.alias.hasError('maxlength')) {
+                  Usa 40 caracteres como máximo.
+                } @else if (form.controls.alias.hasError('aliasInvalido')) {
+                  El alias no puede ser un correo ni un nombre completo.
+                }
+              </p>
+            }
+          </div>
+
+          @if (error()) {
+            <div class="practice-alert" role="alert">
+              <strong>No pudimos guardar el intento.</strong>
+              <p>{{ error() }}</p>
+            </div>
+          }
+
+          @if (feedback(); as result) {
+            <div
+              class="practice-feedback"
+              [class.is-correct]="result.correct"
+              [class.is-incorrect]="!result.correct"
+              role="status"
+              aria-live="polite"
+            >
+              <strong>{{ result.correct ? '¡Correcto!' : 'Todavía no' }}</strong>
+              @if (!result.correct) {
+                <p>La respuesta correcta es <strong>{{ result.correctAnswer }}</strong>.</p>
+              }
+              <p>{{ result.explanation }}</p>
+            </div>
+          }
+
+          <div class="guided-actions">
+            @if (feedback() === null) {
+              <button type="submit" class="button" [disabled]="saving()">
+                {{ saving() ? 'Guardando…' : 'Comprobar y registrar' }}
+              </button>
+            } @else {
+              <button type="button" class="button" (click)="nextExercise()">
+                Siguiente ejercicio
+              </button>
+            }
+            <button type="button" class="text-button" (click)="changeExercise()" [disabled]="saving()">
+              Cambiar ejercicio
+            </button>
+          </div>
+        </form>
+      }
+    </article>
+  </div>
+</section>

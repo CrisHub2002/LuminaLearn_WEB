@@ -124,4 +124,62 @@ describe('HomeComponent', () => {
     const emptyState = fixture.nativeElement.querySelector('[data-testid="empty-state"]');
     expect(emptyState).not.toBeNull();
   });
+
+  it('filtra indicadores y lista por alias', () => {
+    component.responses.set([
+      sample({ id: 1, alias: 'luna', topic: 'Álgebra', correct: false, timeSeconds: 30 }),
+      sample({ id: 2, alias: 'sol', topic: 'Fracciones', correct: true, timeSeconds: 10 }),
+    ]);
+    fixture.detectChanges();
+
+    component.selectedAlias.set('luna');
+    fixture.detectChanges();
+
+    expect(component.total()).toBe(1);
+    expect(component.successRate()).toBe(0);
+    expect(component.averageTime()).toBe(30);
+    expect(component.scopedResponses().length).toBe(1);
+    expect(component.recommendation().topic).toBe('Álgebra');
+  });
+
+  it('muestra el plan de siguiente paso con el tema más débil', () => {
+    component.responses.set([
+      sample({
+        id: 1,
+        topic: 'Álgebra',
+        correct: false,
+        frequentError: 'Olvidé invertir el signo',
+      }),
+      sample({
+        id: 2,
+        topic: 'Álgebra',
+        correct: false,
+        frequentError: 'Olvidé invertir el signo',
+      }),
+      sample({ id: 3, topic: 'Fracciones', correct: true }),
+    ]);
+    fixture.detectChanges();
+
+    expect(component.recommendation().tone).toBe('alta');
+    expect(component.recommendation().headline).toContain('Refuerza');
+
+    const plan = fixture.nativeElement.querySelector('[data-testid="plan-card"]') as HTMLElement;
+    expect(plan.textContent).toContain('Refuerza Álgebra');
+    expect(plan.textContent).toContain('Olvidé invertir el signo');
+  });
+
+  it('carga las prácticas de ejemplo y activa el alias demo', () => {
+    component.seedDemo();
+
+    for (let index = 0; index < 12; index += 1) {
+      const post = http.expectOne({ method: 'POST', url: API_URL });
+      post.flush({});
+    }
+
+    http.expectOne({ method: 'GET', url: API_URL }).flush([sample({ id: 99, alias: 'demo_luna' })]);
+
+    expect(component.selectedAlias()).toBe('demo_luna');
+    expect(component.hasDemoData()).toBeTrue();
+    expect(component.notice()).toContain('12 prácticas de ejemplo');
+  });
 });

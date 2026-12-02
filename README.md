@@ -12,11 +12,27 @@ Incluye:
 - CRUD de `ExerciseResponse` (crear, listar, consultar, actualizar y eliminar).
 - Persistencia en PostgreSQL con migraciones Flyway.
 - Indicadores calculados en el frontend: total de respuestas, aciertos, tasa de éxito y tiempo promedio.
+- Diagnóstico por tema con precisión, tiempo promedio, tendencia y error frecuente.
+- Plan de siguiente paso con una recomendación determinista y una meta concreta.
+- Filtro de la vista por alias para consultar el progreso individual.
+- Práctica guiada con un banco de 12 ejercicios, temporizador y registro automático del intento.
+- Botón para cargar 12 prácticas de ejemplo y demostrar la app sin capturar registros manualmente.
 - Healthchecks de PostgreSQL, backend y frontend con Docker Compose.
 - Documentación OpenAPI/Swagger.
 - Configuración de OpenCode con 3 skills, 3 plugins y MCPs de desarrollo.
 
+La lógica de diagnóstico y recomendación es simulada y determinista: se calcula en el frontend a partir de los campos que ya existen. No se modificó el contrato de la API.
+
 Fuera de alcance: login, roles, pagos, analítica avanzada e IA real dentro de la aplicación.
+
+## Capturas de la demo
+
+- [Plan de hoy y progreso por tema](capturas/final-progreso-desktop.png)
+- [Vista inicial con el botón de demo](capturas/final-progreso-limpio.png)
+- [Práctica guiada en escritorio](capturas/final-practica-guiada-desktop.png)
+- [Indicadores en móvil](capturas/final-progreso-movil.png)
+- [Plan de hoy en móvil](capturas/final-plan-movil.png)
+- [Práctica guiada en móvil](capturas/final-practica-card-movil.png)
 
 ## Stack
 
@@ -88,6 +104,13 @@ npm start
 
 La aplicación queda en `http://localhost:4200` y consume la API en `http://localhost:8080/api`.
 
+### Demo rápida
+
+1. En **Plan de hoy**, pulsa **Cargar demo (12 prácticas)**. La vista se filtra al alias `demo_luna`.
+2. Revisa el plan, el progreso por tema y cambia la **Vista** entre alias.
+3. Baja a **Práctica guiada**, responde un ejercicio y guarda con el alias que aparece.
+4. El intento se registra y los indicadores se actualizan sin recargar la página.
+
 ### 4. Stack completo con Docker
 
 ```powershell
@@ -130,7 +153,7 @@ cd frontend
 npx ng test --watch=false --browsers=ChromeHeadless
 ```
 
-Resultados de referencia: 11 pruebas de backend y 7 pruebas de frontend.
+Resultados de referencia: 12 pruebas de backend y 21 pruebas de frontend. Las pruebas del frontend cubren CRUD, indicadores, diagnóstico, plan, filtro por alias, carga de demo y práctica guiada.
 
 ## OpenCode
 
