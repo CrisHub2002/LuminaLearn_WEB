@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: lumina-learn-api
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: deploy
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: APP_CORS_ALLOWED_ORIGINS
+        value: https://crishub2002.github.io,https://lumina-learn.pages.dev,https://lumina-learn-web.netlify.app,http://localhost:4200,http://127.0.0.1:4200
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+        value: "2"
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=70.0 -XX:+UseSerialGC

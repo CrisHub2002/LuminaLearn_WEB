@@ -1,0 +1,7 @@
+[build]
+  base = "frontend"
+  command = "npm ci && npm run build -- --configuration static"
+  publish = "dist/frontend/browser"
+
+[build.environment]
+  NODE_VERSION = "22"
