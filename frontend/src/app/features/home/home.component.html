@@ -1,0 +1,572 @@
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#inicio" aria-label="Lumina Learn, volver al inicio">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2.5l2.8 8.7 8.7 2.8-8.7 2.8L16 25.5l-2.8-8.7L4.5 14l8.7-2.8L16 2.5z" />
+        <circle cx="25.5" cy="6.5" r="2.2" />
+      </svg>
+      <span>Lumina <strong>Learn</strong></span>
+    </a>
+
+    <nav class="main-nav" aria-label="Navegación principal">
+      <a href="#practica">Práctica</a>
+      <a href="#progreso">Progreso</a>
+      <a href="#respuestas">Respuestas</a>
+    </nav>
+
+    <a class="button button-small header-cta" href="#practica">Nueva respuesta</a>
+  </div>
+</header>
+
+<main id="contenido">
+  <section id="inicio" class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> Práctica que ilumina</p>
+        <h1>Aprende de cada intento, <em>no solo del resultado.</em></h1>
+        <p class="hero-lead">
+          Registra tus ejercicios, detecta los errores que se repiten y observa cómo tu precisión
+          mejora con el tiempo. Sin cuentas y sin datos personales.
+        </p>
+        <div class="hero-actions">
+          <a class="button" href="#practica">Registrar una práctica</a>
+          <a class="button button-ghost" href="#progreso">Ver mi progreso</a>
+        </div>
+        <ul class="hero-points">
+          <li>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
+            Solo necesitas un alias
+          </li>
+          <li>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
+            Indicadores calculados al instante
+          </li>
+        </ul>
+      </div>
+
+      <div class="hero-visual" aria-label="Resumen visual de tu progreso">
+        <div class="visual-card">
+          <div class="visual-top">
+            <span class="visual-label">Precisión actual</span>
+            <span class="visual-live"><span class="live-dot"></span> en vivo</span>
+          </div>
+
+          <div class="ring-wrap">
+            <svg class="accuracy-ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-track" cx="60" cy="60" r="52" pathLength="100" />
+              <circle
+                class="ring-value"
+                cx="60"
+                cy="60"
+                r="52"
+                pathLength="100"
+                [attr.stroke-dasharray]="successRate() + ' 100'"
+              />
+            </svg>
+            <div class="ring-center">
+              <strong>{{ successRate() }}</strong>
+              <span>%</span>
+              <small>aciertos</small>
+            </div>
+          </div>
+
+          <div class="visual-stats">
+            <div>
+              <strong>{{ total() }}</strong>
+              <span>prácticas</span>
+            </div>
+            <div class="visual-divider"></div>
+            <div>
+              <strong>{{ averageTime() }} s</strong>
+              <span>tiempo medio</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="visual-chip chip-one">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14" /></svg>
+          Un error es una pista
+        </div>
+        <div class="visual-chip chip-two">Progreso visible</div>
+      </div>
+    </div>
+  </section>
+
+  @if (error()) {
+    <div class="container">
+      <div class="alert alert-error" role="alert">
+        <div class="alert-copy">
+          <strong>Algo no salió como esperábamos.</strong>
+          <p>{{ error() }}</p>
+        </div>
+        <div class="alert-actions">
+          <button type="button" class="alert-retry" (click)="loadResponses()">Reintentar</button>
+          <button
+            type="button"
+            class="alert-close"
+            aria-label="Cerrar aviso de error"
+            (click)="dismissError()"
+          >
+            &times;
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (notice()) {
+    <div class="container">
+      <div class="alert alert-success" role="status">
+        <div class="alert-copy">
+          <strong>Todo en orden.</strong>
+          <p>{{ notice() }}</p>
+        </div>
+        <button
+          type="button"
+          class="alert-close"
+          aria-label="Cerrar aviso"
+          (click)="dismissNotice()"
+        >
+          &times;
+        </button>
+      </div>
+    </div>
+  }
+
+  <section class="principles" aria-label="Cómo funciona Lumina Learn">
+    <div class="container principles-grid">
+      <article class="principle">
+        <span class="principle-number">01</span>
+        <h2>Registra</h2>
+        <p>Guarda el enunciado, tu respuesta y el tiempo que te tomó resolverlo.</p>
+      </article>
+      <article class="principle">
+        <span class="principle-number">02</span>
+        <h2>Detecta</h2>
+        <p>Nombra el error frecuente y el tema que ya dominas para reconocer patrones.</p>
+      </article>
+      <article class="principle">
+        <span class="principle-number">03</span>
+        <h2>Progresa</h2>
+        <p>Revisa tus tres indicadores y vuelve a practicar con más información.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="progreso" class="section progress-section">
+    <div class="container">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Tu panorama</p>
+          <h2>Tres señales, una historia</h2>
+        </div>
+        <p class="section-intro">
+          Los indicadores se calculan con las respuestas registradas. Si todavía no hay datos,
+          muestran cero y se actualizan con cada práctica.
+        </p>
+      </div>
+
+      <div class="stats-grid">
+        <article class="stat-card stat-card-dark" data-testid="stat-total">
+          <span class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+          </span>
+          <p class="stat-label">Total de prácticas</p>
+          <p class="stat-value">
+            @if (loading()) {
+              <span class="stat-loading">—</span>
+            } @else {
+              {{ total() }}
+            }
+          </p>
+          <p class="stat-hint">Cada respuesta registrada cuenta una vez.</p>
+        </article>
+
+        <article class="stat-card" data-testid="stat-success">
+          <span class="stat-icon stat-icon-mint" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8" />
+              <circle cx="12" cy="12" r="3.5" />
+            </svg>
+          </span>
+          <p class="stat-label">Porcentaje de aciertos</p>
+          <p class="stat-value">
+            @if (loading()) {
+              <span class="stat-loading">—</span>
+            } @else {
+              {{ successRate() }}<span class="stat-unit">%</span>
+            }
+          </p>
+          <p class="stat-hint">{{ correctTotal() }} de {{ total() }} respuestas correctas.</p>
+        </article>
+
+        <article class="stat-card" data-testid="stat-average">
+          <span class="stat-icon stat-icon-amber" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 7.5V12l3 2" />
+            </svg>
+          </span>
+          <p class="stat-label">Tiempo medio</p>
+          <p class="stat-value">
+            @if (loading()) {
+              <span class="stat-loading">—</span>
+            } @else {
+              {{ averageTime() }}<span class="stat-unit">s</span>
+            }
+          </p>
+          <p class="stat-hint">Suma de tiempos dividida entre el total.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="section practice-section" #formSection>
+    <div class="container practice-grid">
+      <div class="practice-copy">
+        <p class="eyebrow">{{ editingId() === null ? 'Nueva práctica' : 'Editando práctica' }}</p>
+        <h2>
+          {{ editingId() === null ? 'Convierte cada intento en una pista.' : 'Ajusta lo que registraste.' }}
+        </h2>
+        <p>
+          Completa el registro mientras el ejercicio está fresco. Los detalles opcionales son los
+          que convierten una lista de respuestas en una herramienta de estudio.
+        </p>
+        <ul class="practice-tips">
+          <li>
+            <span>1</span>
+            Usa un alias, nunca tu nombre real ni tu correo.
+          </li>
+          <li>
+            <span>2</span>
+            Anota el error que te frenó, aunque la respuesta fuera correcta.
+          </li>
+          <li>
+            <span>3</span>
+            Marca los temas que ya dominas para ver tu avance con claridad.
+          </li>
+        </ul>
+        @if (editingId() !== null) {
+          <div class="editing-badge">
+            <span class="live-dot"></span>
+            Editando la respuesta #{{ editingId() }}
+          </div>
+        }
+      </div>
+
+      <form class="practice-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="alias">Alias <span class="required" aria-hidden="true">*</span></label>
+            <input
+              id="alias"
+              type="text"
+              formControlName="alias"
+              maxlength="40"
+              autocomplete="off"
+              placeholder="ej. luna_42"
+              [attr.aria-invalid]="isInvalid(form.controls.alias)"
+              [attr.aria-describedby]="isInvalid(form.controls.alias) ? 'alias-error' : 'alias-help'"
+            />
+            <span class="field-help" id="alias-help">Sin @ ni espacios. No uses tu nombre completo.</span>
+            @if (isInvalid(form.controls.alias)) {
+              <p class="field-error" id="alias-error">
+                @if (form.controls.alias.hasError('required')) {
+                  El alias es obligatorio.
+                } @else if (form.controls.alias.hasError('maxlength')) {
+                  Usa 40 caracteres como máximo.
+                } @else if (form.controls.alias.hasError('aliasInvalido')) {
+                  El alias no puede ser un correo ni un nombre completo.
+                }
+              </p>
+            }
+          </div>
+
+          <div class="field">
+            <label for="topic">Tema <span class="required" aria-hidden="true">*</span></label>
+            <input
+              id="topic"
+              type="text"
+              formControlName="topic"
+              maxlength="80"
+              autocomplete="off"
+              placeholder="ej. fracciones"
+              [attr.aria-invalid]="isInvalid(form.controls.topic)"
+              [attr.aria-describedby]="isInvalid(form.controls.topic) ? 'topic-error' : null"
+            />
+            @if (isInvalid(form.controls.topic)) {
+              <p class="field-error" id="topic-error">
+                @if (form.controls.topic.hasError('required')) {
+                  El tema es obligatorio.
+                } @else if (form.controls.topic.hasError('maxlength')) {
+                  Usa 80 caracteres como máximo.
+                }
+              </p>
+            }
+          </div>
+
+          <div class="field field-full">
+            <label for="statement">Enunciado <span class="required" aria-hidden="true">*</span></label>
+            <textarea
+              id="statement"
+              rows="3"
+              formControlName="statement"
+              placeholder="ej. 1/2 + 1/4 = ?"
+              [attr.aria-invalid]="isInvalid(form.controls.statement)"
+              [attr.aria-describedby]="isInvalid(form.controls.statement) ? 'statement-error' : null"
+            ></textarea>
+            @if (isInvalid(form.controls.statement)) {
+              <p class="field-error" id="statement-error">El enunciado es obligatorio.</p>
+            }
+          </div>
+
+          <div class="field field-full">
+            <label for="answer">Tu respuesta <span class="required" aria-hidden="true">*</span></label>
+            <textarea
+              id="answer"
+              rows="2"
+              formControlName="answer"
+              placeholder="ej. 3/4"
+              [attr.aria-invalid]="isInvalid(form.controls.answer)"
+              [attr.aria-describedby]="isInvalid(form.controls.answer) ? 'answer-error' : null"
+            ></textarea>
+            @if (isInvalid(form.controls.answer)) {
+              <p class="field-error" id="answer-error">La respuesta es obligatoria.</p>
+            }
+          </div>
+
+          <div class="field">
+            <label for="timeSeconds">Tiempo en segundos <span class="required" aria-hidden="true">*</span></label>
+            <input
+              id="timeSeconds"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              step="1"
+              formControlName="timeSeconds"
+              [attr.aria-invalid]="isInvalid(form.controls.timeSeconds)"
+              [attr.aria-describedby]="isInvalid(form.controls.timeSeconds) ? 'time-error' : null"
+            />
+            @if (isInvalid(form.controls.timeSeconds)) {
+              <p class="field-error" id="time-error">
+                @if (form.controls.timeSeconds.hasError('required')) {
+                  El tiempo es obligatorio.
+                } @else if (form.controls.timeSeconds.hasError('min')) {
+                  El tiempo no puede ser negativo.
+                }
+              </p>
+            }
+          </div>
+
+          <div class="field">
+            <label for="learningStyle">Estilo de aprendizaje</label>
+            <input
+              id="learningStyle"
+              type="text"
+              formControlName="learningStyle"
+              maxlength="40"
+              autocomplete="off"
+              placeholder="ej. visual, auditivo…"
+            />
+            @if (isInvalid(form.controls.learningStyle)) {
+              <p class="field-error">Usa 40 caracteres como máximo.</p>
+            }
+          </div>
+
+          <div class="field field-full">
+            <label for="frequentError">Error frecuente</label>
+            <input
+              id="frequentError"
+              type="text"
+              formControlName="frequentError"
+              maxlength="160"
+              autocomplete="off"
+              placeholder="ej. olvido invertir el signo al despejar"
+            />
+            @if (isInvalid(form.controls.frequentError)) {
+              <p class="field-error">Usa 160 caracteres como máximo.</p>
+            }
+          </div>
+
+          <div class="field field-full">
+            <label for="masteredTopics">Temas que ya dominas</label>
+            <input
+              id="masteredTopics"
+              type="text"
+              formControlName="masteredTopics"
+              maxlength="240"
+              autocomplete="off"
+              placeholder="ej. suma de fracciones, ecuaciones lineales"
+            />
+            @if (isInvalid(form.controls.masteredTopics)) {
+              <p class="field-error">Usa 240 caracteres como máximo.</p>
+            }
+          </div>
+
+          <label class="correct-toggle field-full" for="correct">
+            <input id="correct" type="checkbox" formControlName="correct" />
+            <span class="toggle-track" aria-hidden="true"><span></span></span>
+            <span class="toggle-copy">
+              <strong>¿La respuesta fue correcta?</strong>
+              <small>Marca la casilla si llegaste al resultado correcto.</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="button" [disabled]="saving()">
+            @if (saving()) {
+              Guardando…
+            } @else if (editingId() !== null) {
+              Guardar cambios
+            } @else {
+              Registrar respuesta
+            }
+          </button>
+          @if (editingId() !== null) {
+            <button
+              type="button"
+              class="button button-ghost"
+              [disabled]="saving()"
+              (click)="cancelEdit()"
+            >
+              Cancelar
+            </button>
+          }
+          <p class="form-footnote">Los campos con <span aria-hidden="true">*</span> son obligatorios.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="respuestas" class="section responses-section">
+    <div class="container">
+      <div class="section-heading responses-heading">
+        <div>
+          <p class="eyebrow">Bitácora</p>
+          <h2>Respuestas registradas</h2>
+        </div>
+        <span class="count-pill">{{ total() }} en total</span>
+      </div>
+
+      @if (loading()) {
+        <div class="response-grid" aria-hidden="true">
+          @for (skeleton of skeletons; track skeleton) {
+            <div class="response-skeleton"></div>
+          }
+        </div>
+        <p class="sr-only" role="status">Cargando respuestas…</p>
+      } @else if (responses().length === 0) {
+        <div class="empty-state" data-testid="empty-state">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M32 6l6 18 18 6-18 6-6 18-6-18-18-6 18-6 6-18z" />
+            <circle cx="50" cy="12" r="4" />
+          </svg>
+          <h3>Aún no hay respuestas</h3>
+          <p>Registra tu primera práctica y los tres indicadores empezarán a moverse.</p>
+          <a class="button button-ghost" href="#practica">Registrar la primera</a>
+        </div>
+      } @else {
+        <div class="response-grid">
+          @for (response of responses(); track response.id) {
+            <article
+              class="response-card"
+              data-testid="response-card"
+              [class.is-editing]="editingId() === response.id"
+            >
+              <div class="response-head">
+                <div class="response-identity">
+                  <span class="avatar" aria-hidden="true">{{ response.alias.charAt(0).toUpperCase() }}</span>
+                  <div>
+                    <strong>{{ response.alias }}</strong>
+                    <span class="topic">{{ response.topic }}</span>
+                  </div>
+                </div>
+                <span
+                  class="badge"
+                  [class.badge-correct]="response.correct"
+                  [class.badge-incorrect]="!response.correct"
+                >
+                  {{ response.correct ? 'Correcta' : 'Por repasar' }}
+                </span>
+              </div>
+
+              <p class="response-statement">{{ response.statement }}</p>
+
+              <dl class="response-meta">
+                <div>
+                  <dt>Respuesta</dt>
+                  <dd>{{ response.answer }}</dd>
+                </div>
+                <div>
+                  <dt>Tiempo</dt>
+                  <dd>{{ response.timeSeconds }} s</dd>
+                </div>
+                @if (response.learningStyle) {
+                  <div>
+                    <dt>Estilo</dt>
+                    <dd>{{ response.learningStyle }}</dd>
+                  </div>
+                }
+                @if (response.frequentError) {
+                  <div class="meta-wide">
+                    <dt>Error frecuente</dt>
+                    <dd>{{ response.frequentError }}</dd>
+                  </div>
+                }
+                @if (response.masteredTopics) {
+                  <div class="meta-wide">
+                    <dt>Temas dominados</dt>
+                    <dd>{{ response.masteredTopics }}</dd>
+                  </div>
+                }
+              </dl>
+
+              <footer class="response-footer">
+                <time [attr.datetime]="response.createdAt">{{ formatDate(response.createdAt) }}</time>
+                <div class="card-actions">
+                  <button
+                    type="button"
+                    class="text-button"
+                    [disabled]="deletingId() !== null"
+                    (click)="edit(response)"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    class="text-button danger"
+                    [disabled]="deletingId() !== null"
+                    (click)="remove(response)"
+                  >
+                    @if (deletingId() === response.id) {
+                      Eliminando…
+                    } @else {
+                      Eliminar
+                    }
+                  </button>
+                </div>
+              </footer>
+            </article>
+          }
+        </div>
+      }
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a class="brand brand-footer" href="#inicio" aria-label="Lumina Learn, volver al inicio">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2.5l2.8 8.7 8.7 2.8-8.7 2.8L16 25.5l-2.8-8.7L4.5 14l8.7-2.8L16 2.5z" />
+        <circle cx="25.5" cy="6.5" r="2.2" />
+      </svg>
+      <span>Lumina <strong>Learn</strong></span>
+    </a>
+    <p>Práctica con alias, sin datos personales. Hecho para aprender de cada intento.</p>
+    <span class="footer-year">© {{ year }}</span>
+  </div>
+</footer>

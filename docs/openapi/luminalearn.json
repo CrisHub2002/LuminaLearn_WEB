@@ -1,0 +1,256 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenAPI definition",
+    "version": "v0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Generated server url"
+    }
+  ],
+  "paths": {
+    "/api/exercise-responses/{id}": {
+      "get": {
+        "tags": [
+          "exercise-response-controller"
+        ],
+        "operationId": "findById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseResponseDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "exercise-response-controller"
+        ],
+        "operationId": "update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExerciseResponseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseResponseDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "exercise-response-controller"
+        ],
+        "operationId": "delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/exercise-responses": {
+      "get": {
+        "tags": [
+          "exercise-response-controller"
+        ],
+        "operationId": "findAll",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExerciseResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "exercise-response-controller"
+        ],
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExerciseResponseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ExerciseResponseRequest": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 0,
+            "pattern": "^(?:\\s*|[^\\s@]+)$"
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 0
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "timeSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "frequentError": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 0
+          },
+          "masteredTopics": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 0
+          },
+          "learningStyle": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 0
+          },
+          "correct": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "alias",
+          "answer",
+          "statement",
+          "timeSeconds",
+          "topic"
+        ]
+      },
+      "ExerciseResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "alias": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "statement": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          },
+          "timeSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "frequentError": {
+            "type": "string"
+          },
+          "masteredTopics": {
+            "type": "string"
+          },
+          "learningStyle": {
+            "type": "string"
+          },
+          "correct": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}

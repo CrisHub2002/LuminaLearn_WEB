@@ -1,0 +1,20 @@
+services:
+  luminalearn_postgresql:
+    image: postgres:16-alpine
+    container_name: luminalearn_postgresql
+    environment:
+      POSTGRES_DB: luminalearn
+      POSTGRES_USER: luminalearn
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5434:5432"
+    volumes:
+      - luminalearn_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U luminalearn -d luminalearn"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  luminalearn_pgdata:

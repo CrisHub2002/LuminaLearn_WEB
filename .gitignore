@@ -1,0 +1,12 @@
+.env
+Docker/.env
+env.ps1
+Docker/env.ps1
+backend/target/
+frontend/node_modules/
+frontend/dist/
+Cod apis.txt
+
+# Artefactos locales de OpenCode/Playwright y logs de ejecución
+.playwright-mcp/
+*.log

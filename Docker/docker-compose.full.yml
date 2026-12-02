@@ -1,0 +1,58 @@
+services:
+  luminalearn_postgresql:
+    image: postgres:16-alpine
+    container_name: luminalearn_postgresql
+    environment:
+      POSTGRES_DB: luminalearn
+      POSTGRES_USER: luminalearn
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5434:5432"
+    volumes:
+      - luminalearn_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U luminalearn -d luminalearn"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  luminalearn_backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: luminalearn_backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://luminalearn_postgresql:5432/luminalearn
+      SPRING_DATASOURCE_USERNAME: luminalearn
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "8080:8080"
+    depends_on:
+      luminalearn_postgresql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  luminalearn_frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: luminalearn_frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      luminalearn_backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  luminalearn_pgdata:

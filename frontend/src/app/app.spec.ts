@@ -1,0 +1,37 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { App } from './app';
+
+describe('App', () => {
+  let fixture: ComponentFixture<App>;
+  let http: HttpTestingController;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
+
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    http
+      .expectOne('http://localhost:8080/api/exercise-responses')
+      .flush([]);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    http.verify();
+  });
+
+  it('should create the app', () => {
+    expect(fixture.componentInstance).toBeTruthy();
+  });
+
+  it('should render the landing headline', () => {
+    const title = fixture.nativeElement.querySelector('h1') as HTMLElement | null;
+    expect(title?.textContent).toContain('Aprende de cada intento');
+  });
+});
