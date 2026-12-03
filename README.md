@@ -2,7 +2,11 @@
 
 MVP web educativo para registrar respuestas de práctica, consultar indicadores y demostrar un flujo completo entre Angular, Spring Boot y PostgreSQL.
 
-![Landing de Lumina Learn](capturas/revision-landing-desktop.png)
+- **Demo pública:** [lumina-learn-web.netlify.app](https://lumina-learn-web.netlify.app)
+- **API:** [lumina-learn-api.onrender.com](https://lumina-learn-api.onrender.com)
+- **Estado:** frontend en Netlify, backend y PostgreSQL en Render.
+
+![Landing y panel de Lumina Learn](capturas/revision-landing-desktop.png)
 
 ## Alcance
 
@@ -16,7 +20,7 @@ Incluye:
 - Plan de siguiente paso con una recomendación determinista y una meta concreta.
 - Filtro de la vista por alias para consultar el progreso individual.
 - Práctica guiada con un banco de 12 ejercicios, temporizador y registro automático del intento.
-- Botón para cargar 12 prácticas de ejemplo y demostrar la app sin capturar registros manualmente.
+- Carga de 12 prácticas de ejemplo desde la interfaz o la API; la instancia pública ya tiene los 12 registros de `demo_luna` cargados.
 - Healthchecks de PostgreSQL, backend y frontend con Docker Compose.
 - Documentación OpenAPI/Swagger.
 - Configuración de OpenCode con 3 skills, 3 plugins y MCPs de desarrollo.
@@ -28,7 +32,7 @@ Fuera de alcance: login, roles, pagos, analítica avanzada e IA real dentro de l
 ## Capturas de la demo
 
 - [Plan de hoy y progreso por tema](capturas/final-progreso-desktop.png)
-- [Vista inicial con el botón de demo](capturas/final-progreso-limpio.png)
+- [Estado con datos manuales y botón de demo](capturas/final-progreso-limpio.png)
 - [Práctica guiada en escritorio](capturas/final-practica-guiada-desktop.png)
 - [Indicadores en móvil](capturas/final-progreso-movil.png)
 - [Plan de hoy en móvil](capturas/final-plan-movil.png)
@@ -106,7 +110,9 @@ La aplicación queda en `http://localhost:4200` y consume la API en `http://loca
 
 ### Demo rápida
 
-1. En **Plan de hoy**, pulsa **Cargar demo (12 prácticas)**. La vista se filtra al alias `demo_luna`.
+> La instancia pública ya tiene cargados los 12 registros de `demo_luna`; no necesitas pulsar nada.
+
+1. Para una base local vacía, registra una práctica manual. Cuando aparezca **Plan de hoy**, pulsa **Cargar demo (12 prácticas)**; la vista se filtra al alias `demo_luna`.
 2. Revisa el plan, el progreso por tema y cambia la **Vista** entre alias.
 3. Baja a **Práctica guiada**, responde un ejercicio y guarda con el alias que aparece.
 4. El intento se registra y los indicadores se actualizan sin recargar la página.
