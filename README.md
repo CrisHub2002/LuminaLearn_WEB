@@ -23,7 +23,7 @@ Incluye:
 - Historial con búsqueda, filtro por tema, filtro de respuestas por repasar, orden y exportación a CSV.
 - Práctica guiada con un banco de 12 ejercicios, temporizador y registro automático del intento.
 - Banco de ejercicios filtrable por tema y nivel; el ejercicio elegido se carga en la práctica guiada.
-- Carga de 12 prácticas de ejemplo desde la interfaz o la API; la instancia pública ya tiene los 12 registros de `demo_luna` cargados.
+- Carga de 21 prácticas de ejemplo desde la interfaz o la API; los datos incluyen tres perfiles: `luna_42`, `mateo_07` y `sofia_19`.
 - Healthchecks de PostgreSQL, backend y frontend con Docker Compose.
 - Documentación OpenAPI/Swagger.
 - Configuración de OpenCode con 3 skills, 3 plugins y MCPs de desarrollo.
@@ -34,7 +34,11 @@ Fuera de alcance: login, roles, pagos, analítica avanzada e IA real dentro de l
 
 ## Capturas de la demo
 
-- [Plan de hoy y progreso por tema](capturas/final-progreso-desktop.png)
+- [Vista general con los tres estudiantes](capturas/demo-general.png)
+- [Perfil de luna_42: refuerza Fracciones](capturas/demo-luna.png)
+- [Perfil de mateo_07: refuerza Geometría](capturas/demo-mateo.png)
+- [Perfil de sofia_19: mantiene el nivel](capturas/demo-sofia.png)
+- [Historial con los tres alias](capturas/demo-historial.png)
 - [Estado con datos manuales y botón de demo](capturas/final-progreso-limpio.png)
 - [Ritmo semanal, racha y meta](capturas/final-ritmo-semanal.png)
 - [Banco de ejercicios filtrable](capturas/final-banco-ejercicios.png)
@@ -116,10 +120,10 @@ La aplicación queda en `http://localhost:4200` y consume la API en `http://loca
 
 ### Demo rápida
 
-> La instancia pública ya tiene cargados los 12 registros de `demo_luna`; no necesitas pulsar nada.
+> La demo preparada incluye 21 registros de `luna_42`, `mateo_07` y `sofia_19`; las capturas de `capturas/demo-*.png` muestran ese estado. La instancia pública se actualiza al desplegar la rama `deploy`.
 
-1. Para una base local vacía, registra una práctica manual. Cuando aparezca **Plan de hoy**, pulsa **Cargar demo (12 prácticas)**; la vista se filtra al alias `demo_luna`.
-2. Revisa el plan, el progreso por tema, el ritmo semanal y cambia la **Vista** entre alias.
+1. Para una base local vacía, registra una práctica manual. Cuando aparezca **Plan de hoy**, pulsa **Cargar demo (21 prácticas)**; la vista queda en **Todos los alias** para comparar los tres perfiles.
+2. Revisa el plan, el progreso por tema, el ritmo semanal y cambia la **Vista** entre `luna_42`, `mateo_07` y `sofia_19`.
 3. Elige un ejercicio en el **Banco de práctica** o baja a **Práctica guiada**; responde y guarda con el alias que aparece.
 4. El intento se registra y los indicadores se actualizan sin recargar la página.
 5. En **Respuestas registradas**, prueba la búsqueda, los filtros por tema, el filtro de repaso, el orden y la exportación a CSV.
