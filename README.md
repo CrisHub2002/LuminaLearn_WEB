@@ -18,8 +18,11 @@ Incluye:
 - Indicadores calculados en el frontend: total de respuestas, aciertos, tasa de éxito y tiempo promedio.
 - Diagnóstico por tema con precisión, tiempo promedio, tendencia y error frecuente.
 - Plan de siguiente paso con una recomendación determinista y una meta concreta.
+- Resumen semanal con actividad de los últimos siete días, racha, meta de práctica y comparación con la semana anterior.
 - Filtro de la vista por alias para consultar el progreso individual.
+- Historial con búsqueda, filtro por tema, filtro de respuestas por repasar, orden y exportación a CSV.
 - Práctica guiada con un banco de 12 ejercicios, temporizador y registro automático del intento.
+- Banco de ejercicios filtrable por tema y nivel; el ejercicio elegido se carga en la práctica guiada.
 - Carga de 12 prácticas de ejemplo desde la interfaz o la API; la instancia pública ya tiene los 12 registros de `demo_luna` cargados.
 - Healthchecks de PostgreSQL, backend y frontend con Docker Compose.
 - Documentación OpenAPI/Swagger.
@@ -33,6 +36,9 @@ Fuera de alcance: login, roles, pagos, analítica avanzada e IA real dentro de l
 
 - [Plan de hoy y progreso por tema](capturas/final-progreso-desktop.png)
 - [Estado con datos manuales y botón de demo](capturas/final-progreso-limpio.png)
+- [Ritmo semanal, racha y meta](capturas/final-ritmo-semanal.png)
+- [Banco de ejercicios filtrable](capturas/final-banco-ejercicios.png)
+- [Filtros y exportación del historial](capturas/final-historial-filtros.png)
 - [Práctica guiada en escritorio](capturas/final-practica-guiada-desktop.png)
 - [Indicadores en móvil](capturas/final-progreso-movil.png)
 - [Plan de hoy en móvil](capturas/final-plan-movil.png)
@@ -113,9 +119,10 @@ La aplicación queda en `http://localhost:4200` y consume la API en `http://loca
 > La instancia pública ya tiene cargados los 12 registros de `demo_luna`; no necesitas pulsar nada.
 
 1. Para una base local vacía, registra una práctica manual. Cuando aparezca **Plan de hoy**, pulsa **Cargar demo (12 prácticas)**; la vista se filtra al alias `demo_luna`.
-2. Revisa el plan, el progreso por tema y cambia la **Vista** entre alias.
-3. Baja a **Práctica guiada**, responde un ejercicio y guarda con el alias que aparece.
+2. Revisa el plan, el progreso por tema, el ritmo semanal y cambia la **Vista** entre alias.
+3. Elige un ejercicio en el **Banco de práctica** o baja a **Práctica guiada**; responde y guarda con el alias que aparece.
 4. El intento se registra y los indicadores se actualizan sin recargar la página.
+5. En **Respuestas registradas**, prueba la búsqueda, los filtros por tema, el filtro de repaso, el orden y la exportación a CSV.
 
 ### 4. Stack completo con Docker
 
@@ -159,7 +166,7 @@ cd frontend
 npx ng test --watch=false --browsers=ChromeHeadless
 ```
 
-Resultados de referencia: 12 pruebas de backend y 21 pruebas de frontend. Las pruebas del frontend cubren CRUD, indicadores, diagnóstico, plan, filtro por alias, carga de demo y práctica guiada.
+Resultados de referencia: 12 pruebas de backend y 31 pruebas de frontend. Las pruebas del frontend cubren CRUD, indicadores, diagnóstico, plan, filtro por alias, resumen semanal, filtros del historial, CSV, banco de ejercicios, carga de demo y práctica guiada.
 
 ## OpenCode
 

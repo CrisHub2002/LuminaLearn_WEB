@@ -144,6 +144,13 @@ export class PracticeCoachComponent implements OnInit, OnDestroy {
     this.selectDifferentExercise();
   }
 
+  startExercise(exercise: PracticeExercise): void {
+    if (this.saving()) {
+      return;
+    }
+    this.useExercise(exercise);
+  }
+
   difficultyLabel(difficulty: PracticeDifficulty): string {
     switch (difficulty) {
       case 'facil':
@@ -180,6 +187,10 @@ export class PracticeCoachComponent implements OnInit, OnDestroy {
   private loadExercise(offset = 0): void {
     const next = pickExercise(this.recommendedTopic(), this.masteryLevel(), offset);
     this.exerciseOffset = offset;
+    this.useExercise(next);
+  }
+
+  private useExercise(next: PracticeExercise): void {
     this.exercise.set(next);
     this.feedback.set(null);
     this.error.set(null);

@@ -14,6 +14,7 @@
       <a href="#progreso">Progreso</a>
       <a href="#practica">Práctica</a>
       <a href="#practica-guiada">Guía</a>
+      <a href="#banco">Banco</a>
       <a href="#respuestas">Respuestas</a>
     </nav>
 
@@ -220,6 +221,104 @@
           </p>
           <p class="stat-hint">Suma de tiempos dividida entre el total.</p>
         </article>
+      </div>
+
+      <div class="weekly-grid" data-testid="weekly-panel">
+        <article class="weekly-chart-card">
+          <div class="weekly-head">
+            <div>
+              <p class="eyebrow">Ritmo semanal</p>
+              <h3>Tu semana, en movimiento</h3>
+            </div>
+            <span class="weekly-range">Últimos 7 días</span>
+          </div>
+
+          @if (loading()) {
+            <div class="weekly-skeleton" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          } @else {
+            <div
+              class="weekly-chart"
+              role="img"
+              [attr.aria-label]="
+                'Actividad de los últimos siete días: ' +
+                weeklySnapshot().attempts +
+                ' prácticas, ' +
+                weeklySnapshot().correct +
+                ' correctas'
+              "
+            >
+              @for (day of weeklySnapshot().days; track day.dateKey) {
+                <div class="weekly-day" [class.is-today]="day.isToday">
+                  <span class="weekly-value">{{ day.attempts }}</span>
+                  <div class="weekly-track">
+                    <span class="weekly-fill" [style.height.%]="weeklyBarHeight(day)">
+                      <span class="weekly-fill-correct" [style.height.%]="correctShare(day)"></span>
+                    </span>
+                  </div>
+                  <span class="weekly-day-label">
+                    {{ day.label }}
+                    <small>{{ day.dayNumber }}</small>
+                  </span>
+                </div>
+              }
+            </div>
+            <div class="weekly-legend">
+              <span><i class="legend-dot legend-correct"></i> Aciertos</span>
+              <span><i class="legend-dot legend-review"></i> Por repasar</span>
+              <span>{{ duration(weeklySnapshot().totalSeconds) }} de práctica</span>
+            </div>
+          }
+        </article>
+
+        <div class="weekly-side">
+          <article class="weekly-stat">
+            <p>Racha actual</p>
+            <strong>{{ weeklySnapshot().streak }} <span>días</span></strong>
+            <small>
+              {{ weeklySnapshot().activeDays }} de 7 días con actividad.
+            </small>
+          </article>
+
+          <article class="weekly-stat">
+            <div class="weekly-stat-head">
+              <p>Meta semanal</p>
+              <strong>{{ weeklySnapshot().goalProgress }}%</strong>
+            </div>
+            <div class="goal-bar" aria-hidden="true">
+              <span [style.width.%]="weeklySnapshot().goalProgress"></span>
+            </div>
+            <small>
+              @if (weeklySnapshot().goalRemaining === 0) {
+                Meta de {{ weeklyGoal }} prácticas cumplida. Mantén el ritmo.
+              } @else {
+                {{ weeklySnapshot().attempts }} de {{ weeklyGoal }} prácticas. Te faltan
+                {{ weeklySnapshot().goalRemaining }}.
+              }
+            </small>
+          </article>
+
+          <article class="weekly-stat">
+            <p>Vs. semana anterior</p>
+            @if (weeklySnapshot().accuracyDelta === null) {
+              <strong class="weekly-neutral">Sin base</strong>
+              <small>Registra otra semana para comparar tu precisión.</small>
+            } @else {
+              <strong
+                class="weekly-delta"
+                [class.is-up]="(weeklySnapshot().accuracyDelta ?? 0) > 0"
+                [class.is-down]="(weeklySnapshot().accuracyDelta ?? 0) < 0"
+              >
+                {{ (weeklySnapshot().accuracyDelta ?? 0) > 0 ? '+' : '' }}{{ weeklySnapshot().accuracyDelta }} pts
+              </strong>
+              <small>
+                {{ weeklySnapshot().attemptsDelta >= 0 ? '+' : '' }}{{ weeklySnapshot().attemptsDelta }}
+                prácticas frente a la semana anterior.
+              </small>
+            }
+          </article>
+        </div>
       </div>
 
       <div class="coach-grid">
@@ -580,6 +679,83 @@
     />
   }
 
+  <section id="banco" class="section bank-section">
+    <div class="container">
+      <div class="section-heading bank-heading">
+        <div>
+          <p class="eyebrow">Banco de práctica</p>
+          <h2>Doce ejercicios para elegir.</h2>
+        </div>
+        <p class="section-intro">
+          La práctica guiada recomienda un ejercicio, pero también puedes elegir el tema y el
+          nivel que quieres trabajar hoy.
+        </p>
+      </div>
+
+      <div class="bank-toolbar">
+        <label class="alias-filter">
+          <span>Tema</span>
+          <select [value]="bankTopic()" (change)="onBankTopicChange($event)">
+            <option value="todos" [selected]="bankTopic() === 'todos'">Todos los temas</option>
+            @for (topic of bankTopics; track topic) {
+              <option [value]="topic" [selected]="bankTopic() === topic">{{ topic }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="alias-filter">
+          <span>Nivel</span>
+          <select [value]="bankDifficulty()" (change)="onBankDifficultyChange($event)">
+            <option value="todas" [selected]="bankDifficulty() === 'todas'">Todos los niveles</option>
+            <option value="facil" [selected]="bankDifficulty() === 'facil'">Fácil</option>
+            <option value="media" [selected]="bankDifficulty() === 'media'">Media</option>
+            <option value="dificil" [selected]="bankDifficulty() === 'dificil'">Difícil</option>
+          </select>
+        </label>
+
+        <span class="bank-count">{{ filteredBank().length }} de {{ bankTotal }} ejercicios</span>
+
+        @if (filteredBank().length !== bankTotal) {
+          <button type="button" class="text-button" (click)="clearBankFilters()">Limpiar filtros</button>
+        }
+      </div>
+
+      <div class="bank-grid">
+        @for (exercise of filteredBank(); track exercise.id) {
+          <article class="bank-card" [attr.data-difficulty]="exercise.difficulty">
+            <div class="bank-card-head">
+              <span class="bank-topic">{{ exercise.topic }}</span>
+              <span class="bank-level">{{ difficultyLabel(exercise.difficulty) }}</span>
+            </div>
+            <p class="bank-statement">{{ exercise.statement }}</p>
+            <div class="bank-meta">
+              @if (bankAttempts(exercise) > 0) {
+                <span>
+                  {{ bankAttempts(exercise) }}
+                  {{ bankAttempts(exercise) === 1 ? 'intento' : 'intentos' }} ·
+                  {{ bankAccuracy(exercise) }}% de acierto
+                </span>
+              } @else {
+                <span>Sin intentos todavía</span>
+              }
+            </div>
+            <button type="button" class="button button-small" (click)="practiceFromBank(exercise)">
+              Practicar este
+            </button>
+          </article>
+        } @empty {
+          <div class="bank-empty">
+            <strong>No hay ejercicios con esos filtros.</strong>
+            <p>Prueba con otro tema o nivel.</p>
+            <button type="button" class="button button-ghost button-small" (click)="clearBankFilters()">
+              Ver todos
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
   <section id="respuestas" class="section responses-section">
     <div class="container">
       <div class="section-heading responses-heading">
@@ -587,7 +763,63 @@
           <p class="eyebrow">Bitácora</p>
           <h2>Respuestas registradas</h2>
         </div>
-        <span class="count-pill">{{ total() }} en total</span>
+        <span class="count-pill">
+          {{ visibleCount() === total() ? total() + ' en total' : visibleCount() + ' de ' + total() }}
+        </span>
+      </div>
+
+      <div class="history-toolbar">
+        <label class="history-search">
+          <span class="sr-only">Buscar en las respuestas</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="5.5" />
+            <path d="M13 13l4 4" />
+          </svg>
+          <input
+            type="search"
+            placeholder="Buscar por alias, tema o enunciado"
+            [value]="searchTerm()"
+            (input)="onSearch($event)"
+          />
+        </label>
+
+        <label class="alias-filter">
+          <span>Tema</span>
+          <select [value]="topicFilter()" (change)="onTopicFilterChange($event)">
+            <option value="todos" [selected]="topicFilter() === 'todos'">Todos los temas</option>
+            @for (topic of availableTopics(); track topic) {
+              <option [value]="topic" [selected]="topicFilter() === topic">{{ topic }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="history-check">
+          <input
+            type="checkbox"
+            [checked]="onlyIncorrect()"
+            (change)="onOnlyIncorrectChange($event)"
+          />
+          Solo por repasar
+        </label>
+
+        <label class="alias-filter history-sort">
+          <span>Orden</span>
+          <select [value]="sortOrder()" (change)="onSortChange($event)">
+            <option value="recientes" [selected]="sortOrder() === 'recientes'">Más recientes</option>
+            <option value="antiguas" [selected]="sortOrder() === 'antiguas'">Más antiguas</option>
+            <option value="tiempo" [selected]="sortOrder() === 'tiempo'">Mayor tiempo</option>
+          </select>
+        </label>
+
+        @if (hasHistoryFilters()) {
+          <button type="button" class="text-button history-clear" (click)="clearHistoryFilters()">
+            Limpiar
+          </button>
+        }
+
+        <button type="button" class="button button-ghost button-small export-button" (click)="exportCsv()">
+          Exportar CSV
+        </button>
       </div>
 
       @if (loading()) {
@@ -607,9 +839,17 @@
           <p>Registra tu primera práctica y los tres indicadores empezarán a moverse.</p>
           <a class="button button-ghost" href="#practica">Registrar la primera</a>
         </div>
+      } @else if (visibleResponses().length === 0) {
+        <div class="empty-state" data-testid="filtered-empty-state">
+          <h3>No encontramos coincidencias</h3>
+          <p>Cambia la búsqueda, el tema o el filtro de respuestas.</p>
+          <button type="button" class="button button-ghost" (click)="clearHistoryFilters()">
+            Limpiar filtros
+          </button>
+        </div>
       } @else {
         <div class="response-grid">
-          @for (response of scopedResponses(); track response.id) {
+          @for (response of visibleResponses(); track response.id) {
             <article
               class="response-card"
               data-testid="response-card"

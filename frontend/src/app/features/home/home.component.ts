@@ -14,16 +14,31 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@
 import { concatMap, finalize, from, toArray } from 'rxjs';
 import { DEMO_ALIAS, DEMO_RESPONSES } from '../../core/demo/demo-responses';
 import {
+  DailyActivity,
+  buildResponsesCsv,
+  buildWeeklySnapshot,
+  formatMinutes,
+  WEEKLY_GOAL,
+} from '../../core/insights/exercise-metrics';
+import {
   MasteryLevel,
   RecommendationTone,
   TopicInsight,
   buildRecommendation,
   buildTopicInsights,
+  normalizeTopic,
 } from '../../core/insights/exercise-insights';
 import { ExerciseResponse, ExerciseResponseRequest } from '../../core/models/exercise-response';
+import {
+  EXERCISE_BANK,
+  PracticeDifficulty,
+  PracticeExercise,
+} from '../../core/practice/exercise-bank';
 import { ExerciseResponseService } from '../../core/services/exercise-response.service';
 import { aliasWithoutEmailOrFullName } from '../../core/validators/alias.validator';
 import { PracticeCoachComponent } from './practice-coach/practice-coach.component';
+
+type ResponseSortOrder = 'recientes' | 'antiguas' | 'tiempo';
 
 @Component({
   selector: 'app-home',
@@ -36,6 +51,7 @@ export class HomeComponent implements OnInit {
   private readonly service = inject(ExerciseResponseService);
   private readonly formBuilder = inject(FormBuilder);
   private readonly formSection = viewChild<ElementRef<HTMLElement>>('formSection');
+  private readonly practiceCoach = viewChild(PracticeCoachComponent);
   private readonly dateFormatter = new Intl.DateTimeFormat('es-MX', {
     day: '2-digit',
     month: 'short',
@@ -56,6 +72,8 @@ export class HomeComponent implements OnInit {
   };
 
   readonly skeletons = [1, 2, 3];
+  readonly weeklyGoal = WEEKLY_GOAL;
+  readonly bankTotal = EXERCISE_BANK.length;
   readonly year = new Date().getFullYear();
   readonly responses = signal<ExerciseResponse[]>([]);
   readonly loading = signal(true);
@@ -68,6 +86,12 @@ export class HomeComponent implements OnInit {
   readonly lastAlias = signal('');
   readonly seeding = signal(false);
   readonly initialLoadComplete = signal(false);
+  readonly searchTerm = signal('');
+  readonly topicFilter = signal('todos');
+  readonly onlyIncorrect = signal(false);
+  readonly sortOrder = signal<ResponseSortOrder>('recientes');
+  readonly bankTopic = signal('todos');
+  readonly bankDifficulty = signal<'todas' | PracticeDifficulty>('todas');
 
   readonly aliases = computed(() =>
     [...new Set(this.responses().map((response) => response.alias))].sort((left, right) =>
@@ -102,6 +126,86 @@ export class HomeComponent implements OnInit {
   readonly practiceAlias = computed(() =>
     this.selectedAlias() === 'todos' ? this.lastAlias() : this.selectedAlias(),
   );
+  readonly availableTopics = computed(() =>
+    [...new Set(this.scopedResponses().map((response) => response.topic.trim()))]
+      .filter((topic) => topic.length > 0)
+      .sort((left, right) => left.localeCompare(right, 'es')),
+  );
+  readonly visibleResponses = computed(() => {
+    const query = normalizeTopic(this.searchTerm());
+    const topic = normalizeTopic(this.topicFilter());
+    const onlyIncorrect = this.onlyIncorrect();
+    const filtered = this.scopedResponses().filter((response) => {
+      if (onlyIncorrect && response.correct) {
+        return false;
+      }
+      if (topic && topic !== 'todos' && normalizeTopic(response.topic) !== topic) {
+        return false;
+      }
+      if (!query) {
+        return true;
+      }
+      return normalizeTopic(
+        [
+          response.alias,
+          response.topic,
+          response.statement,
+          response.answer,
+          response.frequentError ?? '',
+          response.masteredTopics ?? '',
+        ].join(' '),
+      ).includes(query);
+    });
+
+    return [...filtered].sort((left, right) => {
+      if (this.sortOrder() === 'tiempo') {
+        return right.timeSeconds - left.timeSeconds || right.id - left.id;
+      }
+      const leftDate = new Date(left.createdAt).getTime();
+      const rightDate = new Date(right.createdAt).getTime();
+      const direction = this.sortOrder() === 'antiguas' ? 1 : -1;
+      return (leftDate - rightDate) * direction || (left.id - right.id) * direction;
+    });
+  });
+  readonly visibleCount = computed(() => this.visibleResponses().length);
+  readonly hasHistoryFilters = computed(
+    () =>
+      this.searchTerm().trim().length > 0 ||
+      this.topicFilter() !== 'todos' ||
+      this.onlyIncorrect() ||
+      this.sortOrder() !== 'recientes',
+  );
+  readonly weeklySnapshot = computed(() => buildWeeklySnapshot(this.scopedResponses()));
+  readonly weeklyBarMax = computed(() =>
+    Math.max(1, ...this.weeklySnapshot().days.map((day) => day.attempts)),
+  );
+  readonly bankTopics = [...new Set(EXERCISE_BANK.map((exercise) => exercise.topic))].sort(
+    (left, right) => left.localeCompare(right, 'es'),
+  );
+  readonly bankProgress = computed(() => {
+    const progress = new Map<string, { attempts: number; correct: number }>();
+
+    for (const response of this.scopedResponses()) {
+      const key = this.bankKey(response.topic, response.statement);
+      const current = progress.get(key) ?? { attempts: 0, correct: 0 };
+      current.attempts += 1;
+      if (response.correct) {
+        current.correct += 1;
+      }
+      progress.set(key, current);
+    }
+
+    return progress;
+  });
+  readonly filteredBank = computed(() => {
+    const topic = normalizeTopic(this.bankTopic());
+    const difficulty = this.bankDifficulty();
+    return EXERCISE_BANK.filter((exercise) => {
+      const matchesTopic = topic === 'todos' || normalizeTopic(exercise.topic) === topic;
+      const matchesDifficulty = difficulty === 'todas' || exercise.difficulty === difficulty;
+      return matchesTopic && matchesDifficulty;
+    });
+  });
 
   readonly form = this.formBuilder.nonNullable.group({
     alias: ['', [Validators.required, Validators.maxLength(40), aliasWithoutEmailOrFullName()]],
@@ -123,6 +227,22 @@ export class HomeComponent implements OnInit {
       const selected = this.selectedAlias();
       if (selected !== 'todos' && !this.aliases().includes(selected)) {
         this.selectedAlias.set('todos');
+      }
+    });
+
+    effect(() => {
+      if (this.loading()) {
+        return;
+      }
+      const selected = this.topicFilter();
+      if (selected === 'todos') {
+        return;
+      }
+      const exists = this.availableTopics().some(
+        (topic) => normalizeTopic(topic) === normalizeTopic(selected),
+      );
+      if (!exists) {
+        this.topicFilter.set('todos');
       }
     });
   }
@@ -192,6 +312,103 @@ export class HomeComponent implements OnInit {
   onAliasChange(event: Event): void {
     const select = event.target as HTMLSelectElement;
     this.selectedAlias.set(select.value);
+  }
+
+  onSearch(event: Event): void {
+    this.searchTerm.set((event.target as HTMLInputElement).value);
+  }
+
+  onTopicFilterChange(event: Event): void {
+    this.topicFilter.set((event.target as HTMLSelectElement).value);
+  }
+
+  onOnlyIncorrectChange(event: Event): void {
+    this.onlyIncorrect.set((event.target as HTMLInputElement).checked);
+  }
+
+  onSortChange(event: Event): void {
+    this.sortOrder.set((event.target as HTMLSelectElement).value as ResponseSortOrder);
+  }
+
+  clearHistoryFilters(): void {
+    this.searchTerm.set('');
+    this.topicFilter.set('todos');
+    this.onlyIncorrect.set(false);
+    this.sortOrder.set('recientes');
+  }
+
+  onBankTopicChange(event: Event): void {
+    this.bankTopic.set((event.target as HTMLSelectElement).value);
+  }
+
+  onBankDifficultyChange(event: Event): void {
+    this.bankDifficulty.set((event.target as HTMLSelectElement).value as 'todas' | PracticeDifficulty);
+  }
+
+  clearBankFilters(): void {
+    this.bankTopic.set('todos');
+    this.bankDifficulty.set('todas');
+  }
+
+  difficultyLabel(difficulty: PracticeDifficulty): string {
+    switch (difficulty) {
+      case 'facil':
+        return 'Fácil';
+      case 'media':
+        return 'Media';
+      case 'dificil':
+        return 'Difícil';
+    }
+  }
+
+  practiceFromBank(exercise: PracticeExercise): void {
+    this.practiceCoach()?.startExercise(exercise);
+    document.getElementById('practica-guiada')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  exportCsv(): void {
+    const responses = this.visibleResponses();
+    if (responses.length === 0) {
+      this.notice.set('No hay respuestas visibles para exportar.');
+      return;
+    }
+
+    const blob = new Blob([`\uFEFF${buildResponsesCsv(responses)}`], {
+      type: 'text/csv;charset=utf-8;',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `lumina-learn-respuestas-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+    this.notice.set(`${responses.length} respuestas exportadas a CSV.`);
+  }
+
+  weeklyBarHeight(day: DailyActivity): number {
+    if (day.attempts === 0) {
+      return 0;
+    }
+    return Math.max(12, Math.round((day.attempts * 100) / this.weeklyBarMax()));
+  }
+
+  correctShare(day: DailyActivity): number {
+    return day.attempts === 0 ? 0 : Math.round((day.correct * 100) / day.attempts);
+  }
+
+  duration(totalSeconds: number): string {
+    return formatMinutes(totalSeconds);
+  }
+
+  bankAttempts(exercise: PracticeExercise): number {
+    return this.bankProgress().get(this.bankKey(exercise.topic, exercise.statement))?.attempts ?? 0;
+  }
+
+  bankAccuracy(exercise: PracticeExercise): number {
+    const progress = this.bankProgress().get(this.bankKey(exercise.topic, exercise.statement));
+    return progress && progress.attempts > 0
+      ? Math.round((progress.correct * 100) / progress.attempts)
+      : 0;
   }
 
   seedDemo(): void {
@@ -325,6 +542,10 @@ export class HomeComponent implements OnInit {
       case 'sin-datos':
         return 'Primer paso';
     }
+  }
+
+  private bankKey(topic: string, statement: string): string {
+    return `${normalizeTopic(topic)}|${normalizeTopic(statement)}`;
   }
 
   private buildRequest(): ExerciseResponseRequest {

@@ -1,8 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { EXERCISE_BANK } from '../../core/practice/exercise-bank';
 import { ExerciseResponse } from '../../core/models/exercise-response';
 import { HomeComponent } from './home.component';
+import { PracticeCoachComponent } from './practice-coach/practice-coach.component';
 
 const API_URL = 'http://localhost:8080/api/exercise-responses';
 
@@ -181,5 +184,104 @@ describe('HomeComponent', () => {
     expect(component.selectedAlias()).toBe('demo_luna');
     expect(component.hasDemoData()).toBeTrue();
     expect(component.notice()).toContain('12 prácticas de ejemplo');
+  });
+
+  it('filtra el historial por búsqueda, tema y respuestas por repasar', () => {
+    component.responses.set([
+      sample({
+        id: 1,
+        alias: 'luna',
+        topic: 'Álgebra',
+        statement: '2x + 3 = 11',
+        correct: false,
+      }),
+      sample({
+        id: 2,
+        alias: 'sol',
+        topic: 'Fracciones',
+        statement: '1/2 + 1/4 = ?',
+        correct: true,
+      }),
+      sample({
+        id: 3,
+        alias: 'luna',
+        topic: 'Fracciones',
+        statement: '3/4 - 1/4 = ?',
+        correct: false,
+      }),
+    ]);
+    fixture.detectChanges();
+
+    component.searchTerm.set('1/2');
+    fixture.detectChanges();
+    expect(component.visibleResponses().map((response) => response.id)).toEqual([2]);
+
+    component.searchTerm.set('');
+    component.topicFilter.set('Fracciones');
+    component.onlyIncorrect.set(true);
+    fixture.detectChanges();
+    expect(component.visibleResponses().map((response) => response.id)).toEqual([3]);
+    expect(component.visibleCount()).toBe(1);
+    expect(component.total()).toBe(3);
+
+    component.clearHistoryFilters();
+    expect(component.visibleCount()).toBe(3);
+  });
+
+  it('ordena el historial por mayor tiempo', () => {
+    component.responses.set([
+      sample({ id: 1, timeSeconds: 10, createdAt: '2026-01-01T10:00:00Z' }),
+      sample({ id: 2, timeSeconds: 90, createdAt: '2026-01-02T10:00:00Z' }),
+      sample({ id: 3, timeSeconds: 30, createdAt: '2026-01-03T10:00:00Z' }),
+    ]);
+    component.sortOrder.set('tiempo');
+    fixture.detectChanges();
+
+    expect(component.visibleResponses().map((response) => response.id)).toEqual([2, 3, 1]);
+  });
+
+  it('calcula actividad semanal y racha con las respuestas del alias', () => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12).toISOString();
+    const yesterday = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() - 1,
+      12,
+    ).toISOString();
+
+    component.responses.set([
+      sample({ id: 1, createdAt: today, correct: true }),
+      sample({ id: 2, createdAt: yesterday, correct: false }),
+    ]);
+    fixture.detectChanges();
+
+    expect(component.weeklySnapshot().attempts).toBe(2);
+    expect(component.weeklySnapshot().activeDays).toBe(2);
+    expect(component.weeklySnapshot().streak).toBe(2);
+    expect(component.weeklySnapshot().accuracy).toBe(50);
+  });
+
+  it('filtra el banco por tema y nivel y limpia los filtros', () => {
+    component.bankTopic.set('Álgebra');
+    component.bankDifficulty.set('facil');
+    fixture.detectChanges();
+
+    expect(component.bankTotal).toBe(12);
+    expect(component.filteredBank().map((exercise) => exercise.id)).toEqual(['algebra-1']);
+
+    component.clearBankFilters();
+    fixture.detectChanges();
+    expect(component.filteredBank().length).toBe(12);
+  });
+
+  it('envía el ejercicio elegido del banco a la práctica guiada', () => {
+    const coach = fixture.debugElement.query(By.directive(PracticeCoachComponent))
+      .componentInstance as PracticeCoachComponent;
+
+    component.practiceFromBank(EXERCISE_BANK[0]);
+    fixture.detectChanges();
+
+    expect(coach.exercise()?.id).toBe('algebra-1');
   });
 });
