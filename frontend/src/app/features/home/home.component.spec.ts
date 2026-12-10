@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { DEMO_ALIASES, DEMO_RESPONSES } from '../../core/demo/demo-responses';
 import { EXERCISE_BANK } from '../../core/practice/exercise-bank';
 import { ExerciseResponse } from '../../core/models/exercise-response';
 import { HomeComponent } from './home.component';
@@ -171,19 +172,22 @@ describe('HomeComponent', () => {
     expect(plan.textContent).toContain('Olvidé invertir el signo');
   });
 
-  it('carga las prácticas de ejemplo y activa el alias demo', () => {
+  it('carga las prácticas de ejemplo y muestra la vista de todos los estudiantes', () => {
     component.seedDemo();
 
-    for (let index = 0; index < 12; index += 1) {
+    for (let index = 0; index < DEMO_RESPONSES.length; index += 1) {
       const post = http.expectOne({ method: 'POST', url: API_URL });
       post.flush({});
     }
 
-    http.expectOne({ method: 'GET', url: API_URL }).flush([sample({ id: 99, alias: 'demo_luna' })]);
+    http
+      .expectOne({ method: 'GET', url: API_URL })
+      .flush(DEMO_ALIASES.map((alias, index) => sample({ id: 99 + index, alias })));
 
-    expect(component.selectedAlias()).toBe('demo_luna');
+    expect(component.selectedAlias()).toBe('todos');
+    expect(component.practiceAlias()).toBe(DEMO_ALIASES[0]);
     expect(component.hasDemoData()).toBeTrue();
-    expect(component.notice()).toContain('12 prácticas de ejemplo');
+    expect(component.notice()).toContain('21 prácticas de ejemplo');
   });
 
   it('filtra el historial por búsqueda, tema y respuestas por repasar', () => {

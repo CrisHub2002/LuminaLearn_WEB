@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { concatMap, finalize, from, toArray } from 'rxjs';
-import { DEMO_ALIAS, DEMO_RESPONSES } from '../../core/demo/demo-responses';
+import { DEMO_ALIAS, DEMO_ALIASES, DEMO_RESPONSES } from '../../core/demo/demo-responses';
 import {
   DailyActivity,
   buildResponsesCsv,
@@ -98,7 +98,9 @@ export class HomeComponent implements OnInit {
       left.localeCompare(right, 'es'),
     ),
   );
-  readonly hasDemoData = computed(() => this.aliases().includes(DEMO_ALIAS));
+  readonly hasDemoData = computed(() =>
+    DEMO_ALIASES.every((alias) => this.aliases().includes(alias)),
+  );
   readonly scopedResponses = computed(() => {
     const alias = this.selectedAlias();
     return alias === 'todos'
@@ -263,7 +265,17 @@ export class HomeComponent implements OnInit {
         }),
       )
       .subscribe({
-        next: (responses) => this.responses.set(responses),
+        next: (responses) => {
+          this.responses.set(responses);
+          if (!this.lastAlias()) {
+            const preferred = responses.find((response) =>
+              DEMO_ALIASES.some((alias) => alias === response.alias),
+            );
+            if (preferred) {
+              this.lastAlias.set(preferred.alias);
+            }
+          }
+        },
         error: (error: unknown) =>
           this.error.set(this.errorMessage(error, 'No pudimos cargar las respuestas.')),
       });
@@ -428,8 +440,9 @@ export class HomeComponent implements OnInit {
       )
       .subscribe({
         next: () => {
-          this.selectedAlias.set(DEMO_ALIAS);
-          this.notice.set('12 prácticas de ejemplo cargadas. Explora el plan y el progreso por tema.');
+          this.selectedAlias.set('todos');
+          this.lastAlias.set(DEMO_ALIAS);
+          this.notice.set('21 prácticas de ejemplo cargadas. Explora el plan y el progreso por tema.');
           this.loadResponses();
         },
         error: (error: unknown) => {
