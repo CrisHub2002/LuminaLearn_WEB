@@ -9,4 +9,5 @@ Cod apis.txt
 
 # Artefactos locales de OpenCode/Playwright y logs de ejecución
 .playwright-mcp/
+.idea/
 *.log
