@@ -17,7 +17,11 @@ describe('App', () => {
     fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     http
-      .expectOne('http://localhost:8080/api/exercise-responses')
+      .expectOne(
+        (request) =>
+          request.method === 'GET' &&
+          request.url.startsWith('http://localhost:8080/api/exercise-responses'),
+      )
       .flush([]);
     fixture.detectChanges();
   });

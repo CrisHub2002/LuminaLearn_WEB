@@ -10,7 +10,7 @@ export class ExerciseResponseService {
   private readonly baseUrl = `${environment.apiUrl}/exercise-responses`;
 
   list(): Observable<ExerciseResponse[]> {
-    return this.http.get<ExerciseResponse[]>(this.baseUrl);
+    return this.http.get<ExerciseResponse[]>(`${this.baseUrl}?_=${Date.now()}`);
   }
 
   getById(id: number): Observable<ExerciseResponse> {

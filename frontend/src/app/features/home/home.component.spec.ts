@@ -42,7 +42,7 @@ describe('HomeComponent', () => {
     fixture = TestBed.createComponent(HomeComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    http.expectOne(API_URL).flush([]);
+    http.expectOne((request) => request.method === 'GET' && request.url.startsWith(API_URL)).flush([]);
     fixture.detectChanges();
   });
 
@@ -118,7 +118,9 @@ describe('HomeComponent', () => {
     );
     post.flush(sample({ id: 7, alias: 'luna_42' }));
 
-    http.expectOne({ method: 'GET', url: API_URL }).flush([sample({ id: 7, alias: 'luna_42' })]);
+    http
+      .expectOne((request) => request.method === 'GET' && request.url.startsWith(API_URL))
+      .flush([sample({ id: 7, alias: 'luna_42' })]);
 
     expect(component.notice()).toContain('Práctica registrada');
     expect(component.total()).toBe(1);
@@ -181,7 +183,7 @@ describe('HomeComponent', () => {
     }
 
     http
-      .expectOne({ method: 'GET', url: API_URL })
+      .expectOne((request) => request.method === 'GET' && request.url.startsWith(API_URL))
       .flush(DEMO_ALIASES.map((alias, index) => sample({ id: 99 + index, alias })));
 
     expect(component.selectedAlias()).toBe('todos');
