@@ -5,24 +5,32 @@ context: |
   All artifacts must be written in Spanish.
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  Proyecto: Lumina Learn 2.0, aplicación educativa Angular 20 + Spring Boot 3.5.
+  El frontend calcula indicadores y recomendaciones deterministas; no usa IA en runtime.
+  El backend expone un CRUD de respuestas de práctica y PostgreSQL se controla con Flyway.
+  La integración se hace en la rama v2.0; cada función nace en feature/2.0-*.
+  El sistema multiagente está formado por orquestador, backend, frontend y qa.
+  Los cambios deben ser verificables con pruebas, build y evidencias en docs/2.0/evidencias.
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+rules:
+  proposal:
+    - Explicar el problema, el alcance y el impacto sin explicar la v1 desde cero.
+    - Incluir compatibilidad y seguridad cuando aplique.
+  specs:
+    - Usar escenarios observables con WHEN/THEN y encabezados de cuatro niveles.
+    - No incluir nombres de clases ni detalles de implementación.
+  design:
+    - Documentar decisiones, alternativas y riesgos.
+  tasks:
+    - Cada tarea debe indicar cómo se verifica.
+    - Mantener tareas pequeñas y ordenadas por dependencia.
+
+operations:
+  apply:
+    guidance:
+      - Leer AGENTS.md, la skill del especialista y tasks.md antes de editar.
+      - Marcar solo tareas completadas y ejecutar la prueba indicada.
+  archive:
+    guidance:
+      - Confirmar el veredicto de QA y actualizar la spec principal.
+      - Resumir el resultado del archivado.
