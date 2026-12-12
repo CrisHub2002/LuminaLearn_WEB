@@ -37,12 +37,13 @@ import {
 import { ExerciseResponseService } from '../../core/services/exercise-response.service';
 import { aliasWithoutEmailOrFullName } from '../../core/validators/alias.validator';
 import { PracticeCoachComponent } from './practice-coach/practice-coach.component';
+import { PracticeSessionComponent } from './practice-session/practice-session.component';
 
 type ResponseSortOrder = 'recientes' | 'antiguas' | 'tiempo';
 
 @Component({
   selector: 'app-home',
-  imports: [ReactiveFormsModule, PracticeCoachComponent],
+  imports: [ReactiveFormsModule, PracticeCoachComponent, PracticeSessionComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -82,6 +83,7 @@ export class HomeComponent implements OnInit {
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
   readonly editingId = signal<number | null>(null);
+  readonly editingSessionId = signal<string | null>(null);
   readonly selectedAlias = signal('todos');
   readonly lastAlias = signal('');
   readonly seeding = signal(false);
@@ -125,6 +127,7 @@ export class HomeComponent implements OnInit {
   });
   readonly topicInsights = computed(() => buildTopicInsights(this.scopedResponses()));
   readonly recommendation = computed(() => buildRecommendation(this.topicInsights()));
+  readonly reviewTopics = computed(() => this.topicInsights().map((topic) => topic.topic));
   readonly practiceAlias = computed(() =>
     this.selectedAlias() === 'todos' ? this.lastAlias() : this.selectedAlias(),
   );
@@ -321,6 +324,12 @@ export class HomeComponent implements OnInit {
     this.loadResponses();
   }
 
+  onSessionSaved(alias: string): void {
+    this.lastAlias.set(alias);
+    this.notice.set('Intento de la sesión guardado. Tu plan y tus indicadores se actualizaron.');
+    this.loadResponses();
+  }
+
   onAliasChange(event: Event): void {
     const select = event.target as HTMLSelectElement;
     this.selectedAlias.set(select.value);
@@ -455,6 +464,7 @@ export class HomeComponent implements OnInit {
 
   edit(response: ExerciseResponse): void {
     this.editingId.set(response.id);
+    this.editingSessionId.set(response.sessionId);
     this.form.reset({
       alias: response.alias,
       topic: response.topic,
@@ -573,11 +583,13 @@ export class HomeComponent implements OnInit {
       masteredTopics: value.masteredTopics.trim() || null,
       learningStyle: value.learningStyle.trim() || null,
       correct: value.correct,
+      sessionId: this.editingSessionId(),
     };
   }
 
   private resetForm(): void {
     this.editingId.set(null);
+    this.editingSessionId.set(null);
     this.form.reset(this.emptyForm);
   }
 

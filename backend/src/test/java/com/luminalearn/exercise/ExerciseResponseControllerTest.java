@@ -2,6 +2,7 @@ package com.luminalearn.exercise;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
@@ -13,7 +14,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
@@ -29,9 +32,27 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(ExerciseResponseController.class)
 class ExerciseResponseControllerTest {
 
+    private static final String SESSION_ID = "7f9c2d1a-3b4e-4a5f-8c6d-9e0f1a2b3c4d";
+
     private static final ExerciseResponseDto SAMPLE = new ExerciseResponseDto(
             1L,
             "ana",
+            SESSION_ID,
+            "fracciones",
+            "1/2 + 1/4",
+            "3/4",
+            15,
+            null,
+            null,
+            "visual",
+            true,
+            OffsetDateTime.parse("2026-01-01T10:00:00Z")
+    );
+
+    private static final ExerciseResponseDto SAMPLE_WITHOUT_SESSION = new ExerciseResponseDto(
+            2L,
+            "ana",
+            null,
             "fracciones",
             "1/2 + 1/4",
             "3/4",
@@ -59,6 +80,7 @@ class ExerciseResponseControllerTest {
         mockMvc.perform(get("/api/exercise-responses"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].alias").value("ana"))
+                .andExpect(jsonPath("$[0].sessionId").value(SESSION_ID))
                 .andExpect(jsonPath("$[0].correct").value(true));
     }
 
@@ -94,6 +116,64 @@ class ExerciseResponseControllerTest {
                 .andExpect(header().string("Location", containsString("/api/exercise-responses/1")))
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.alias").value("ana"));
+    }
+
+    @Test
+    void createStoresValidSessionId() throws Exception {
+        given(service.create(any(ExerciseResponseRequest.class))).willReturn(SAMPLE);
+
+        mockMvc.perform(post("/api/exercise-responses")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson("ana", 15, SESSION_ID)))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", containsString("/api/exercise-responses/1")))
+                .andExpect(jsonPath("$.sessionId").value(SESSION_ID));
+
+        ArgumentCaptor<ExerciseResponseRequest> captor = ArgumentCaptor.forClass(ExerciseResponseRequest.class);
+        then(service).should().create(captor.capture());
+        assertThat(captor.getValue().sessionId()).isEqualTo(SESSION_ID);
+    }
+
+    @Test
+    void createAcceptsMissingSessionId() throws Exception {
+        given(service.create(any(ExerciseResponseRequest.class))).willReturn(SAMPLE_WITHOUT_SESSION);
+
+        mockMvc.perform(post("/api/exercise-responses")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson("ana", 15)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.sessionId").value(nullValue()));
+    }
+
+    @Test
+    void createAcceptsNullSessionId() throws Exception {
+        given(service.create(any(ExerciseResponseRequest.class))).willReturn(SAMPLE_WITHOUT_SESSION);
+
+        mockMvc.perform(post("/api/exercise-responses")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson("ana", 15, null)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.sessionId").value(nullValue()));
+    }
+
+    @Test
+    void createRejectsEmptySessionId() throws Exception {
+        mockMvc.perform(post("/api/exercise-responses")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson("ana", 15, "")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.sessionId")
+                        .value("El identificador de sesión debe tener formato UUID."));
+    }
+
+    @Test
+    void createRejectsInvalidSessionId() throws Exception {
+        mockMvc.perform(post("/api/exercise-responses")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson("ana", 15, "sesion-123")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.sessionId")
+                        .value("El identificador de sesión debe tener formato UUID."));
     }
 
     @Test
@@ -146,6 +226,21 @@ class ExerciseResponseControllerTest {
     }
 
     @Test
+    void updateStoresValidSessionId() throws Exception {
+        given(service.update(eq(1L), any(ExerciseResponseRequest.class))).willReturn(SAMPLE);
+
+        mockMvc.perform(put("/api/exercise-responses/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson("ana", 20, SESSION_ID)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sessionId").value(SESSION_ID));
+
+        ArgumentCaptor<ExerciseResponseRequest> captor = ArgumentCaptor.forClass(ExerciseResponseRequest.class);
+        then(service).should().update(eq(1L), captor.capture());
+        assertThat(captor.getValue().sessionId()).isEqualTo(SESSION_ID);
+    }
+
+    @Test
     void updateReturnsNotFound() throws Exception {
         given(service.update(eq(99L), any(ExerciseResponseRequest.class)))
                 .willThrow(new ExerciseResponseNotFoundException(99L));
@@ -173,8 +268,24 @@ class ExerciseResponseControllerTest {
     }
 
     private String requestJson(String alias, int timeSeconds) throws Exception {
+        return requestJson(alias, timeSeconds, null, false);
+    }
+
+    private String requestJson(String alias, int timeSeconds, String sessionId) throws Exception {
+        return requestJson(alias, timeSeconds, sessionId, true);
+    }
+
+    private String requestJson(
+            String alias,
+            int timeSeconds,
+            String sessionId,
+            boolean includeSessionId
+    ) throws Exception {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("alias", alias);
+        if (includeSessionId) {
+            body.put("sessionId", sessionId);
+        }
         body.put("topic", "fracciones");
         body.put("statement", "1/2 + 1/4");
         body.put("answer", "3/4");

@@ -1,0 +1,308 @@
+<section id="sesion" class="section session-section">
+  <div class="container session-grid">
+    <div class="session-copy">
+      <p class="eyebrow">Sesión de práctica</p>
+      <h2>Cinco ejercicios, un solo hilo.</h2>
+      <p>
+        La sesión adapta el siguiente ejercicio a tu respuesta: si fallas, repites tema con una
+        pista; si aciertas, avanzas al siguiente tema de tu cola de repaso.
+      </p>
+
+      <ol class="session-steps">
+        <li>
+          <span>1</span>
+          <div>
+            <strong>Inicia con tu alias.</strong>
+            <p>Usa el tema foco del plan de hoy o elige uno de tu cola de repaso.</p>
+          </div>
+        </li>
+        <li>
+          <span>2</span>
+          <div>
+            <strong>Responde y comprueba.</strong>
+            <p>Cada intento se guarda al instante con el mismo identificador de sesión.</p>
+          </div>
+        </li>
+        <li>
+          <span>3</span>
+          <div>
+            <strong>Cierra con tu resumen.</strong>
+            <p>Al quinto ejercicio verás aciertos, precisión y tiempo total.</p>
+          </div>
+        </li>
+      </ol>
+
+      @if (reviewTopicList().length > 0) {
+        <div class="session-review" aria-label="Temas sugeridos para repasar">
+          <strong>Tu cola de repaso</strong>
+          <div class="session-chips">
+            @for (topic of reviewTopicList(); track topic) {
+              <button type="button" class="session-chip" (click)="useTopic(topic)">
+                {{ topic }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <article class="session-card" data-testid="session-card">
+      @if (phase() === 'setup') {
+        <header class="session-card-head">
+          <p class="eyebrow">Empieza aquí</p>
+          <h3>Prepara tu sesión de 5</h3>
+          <p class="session-subcopy">
+            Solo necesitas un alias y un tema foco. La app se encarga de la secuencia.
+          </p>
+        </header>
+
+        <form class="session-form" [formGroup]="form" (ngSubmit)="start()" novalidate>
+          <div class="field">
+            <label for="sessionAlias">
+              Alias <span class="required" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="sessionAlias"
+              type="text"
+              formControlName="alias"
+              maxlength="40"
+              autocomplete="off"
+              required
+              aria-required="true"
+              placeholder="ej. luna_42"
+              [attr.aria-invalid]="form.controls.alias.invalid && form.controls.alias.touched"
+              [attr.aria-describedby]="
+                form.controls.alias.invalid && form.controls.alias.touched
+                  ? 'session-alias-error'
+                  : 'session-alias-help'
+              "
+            />
+            <span class="field-help" id="session-alias-help">
+              Sin @ ni espacios. No uses tu nombre completo.
+            </span>
+            @if (form.controls.alias.invalid && form.controls.alias.touched) {
+              <p class="field-error" id="session-alias-error">
+                @if (form.controls.alias.hasError('required')) {
+                  El alias es obligatorio.
+                } @else if (form.controls.alias.hasError('maxlength')) {
+                  Usa 40 caracteres como máximo.
+                } @else if (form.controls.alias.hasError('aliasInvalido')) {
+                  El alias no puede ser un correo ni un nombre completo.
+                }
+              </p>
+            }
+          </div>
+
+          <div class="field">
+            <label for="sessionTopic">
+              Tema foco <span class="required" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="sessionTopic"
+              type="text"
+              formControlName="focusTopic"
+              maxlength="80"
+              autocomplete="off"
+              required
+              aria-required="true"
+              placeholder="ej. Álgebra"
+              [attr.aria-invalid]="
+                form.controls.focusTopic.invalid && form.controls.focusTopic.touched
+              "
+              [attr.aria-describedby]="
+                form.controls.focusTopic.invalid && form.controls.focusTopic.touched
+                  ? 'session-topic-error'
+                  : null
+              "
+            />
+            @if (form.controls.focusTopic.invalid && form.controls.focusTopic.touched) {
+              <p class="field-error" id="session-topic-error">
+                @if (form.controls.focusTopic.hasError('required')) {
+                  El tema foco es obligatorio.
+                } @else if (form.controls.focusTopic.hasError('maxlength')) {
+                  Usa 80 caracteres como máximo.
+                }
+              </p>
+            }
+          </div>
+
+          @if (recommendedTopic(); as topic) {
+            <div class="session-recommendation">
+              <p>
+                La recomendación de hoy es <strong>{{ topic }}</strong>.
+              </p>
+              <button type="button" class="text-button" (click)="useTopic(topic)">
+                Usar este tema
+              </button>
+            </div>
+          }
+
+          <div class="session-actions">
+            <button type="submit" class="button" [disabled]="saving()">
+              Iniciar sesión
+            </button>
+            <span class="session-footnote">5 ejercicios · progreso guardado intento a intento</span>
+          </div>
+        </form>
+      } @else if (summary(); as result) {
+        <div
+          #summaryRegion
+          class="session-summary"
+          data-testid="session-summary"
+          role="status"
+          aria-live="polite"
+          tabindex="-1"
+        >
+          <p class="eyebrow">Sesión completada</p>
+          <h3>{{ result.correct }} de {{ result.attempts }} aciertos</h3>
+          <p class="session-subcopy">
+            Guardaste los cinco intentos con el mismo identificador de sesión. Tu plan y tus
+            indicadores ya se actualizaron.
+          </p>
+
+          <dl class="session-summary-stats">
+            <div>
+              <dt>Intentos</dt>
+              <dd>{{ result.attempts }} de {{ sessionLength }}</dd>
+            </div>
+            <div>
+              <dt>Aciertos</dt>
+              <dd>{{ result.correct }}</dd>
+            </div>
+            <div>
+              <dt>Precisión</dt>
+              <dd>{{ result.successRate }}%</dd>
+            </div>
+            <div>
+              <dt>Tiempo total</dt>
+              <dd>{{ formatDuration(result.totalSeconds) }}</dd>
+            </div>
+          </dl>
+
+          @if (feedback(); as last) {
+            <div class="session-last-feedback" [class.is-correct]="last.correct">
+              <strong>{{ last.correct ? 'Último intento correcto' : 'Último intento por repasar' }}</strong>
+              @if (!last.correct) {
+                <p>La respuesta correcta era <strong>{{ last.correctAnswer }}</strong>.</p>
+              }
+              <p>{{ last.explanation }}</p>
+            </div>
+          }
+
+          <div class="session-actions">
+            <button type="button" class="button" (click)="restart()">Iniciar otra sesión</button>
+            <a class="button button-ghost" href="#progreso">Volver al plan</a>
+          </div>
+        </div>
+      } @else if (exercise(); as current) {
+        <header class="session-card-head">
+          <div class="session-head-row">
+            <div class="session-tags">
+              <span class="session-topic">{{ current.topic }}</span>
+              <span class="session-difficulty">{{ difficultyLabel(current.difficulty) }}</span>
+            </div>
+            <span class="session-timer" aria-label="Tiempo transcurrido del ejercicio">
+              {{ elapsedSeconds() }} s
+            </span>
+          </div>
+          <p class="session-alias">
+            Guardando como <strong>{{ form.controls.alias.value }}</strong>
+          </p>
+        </header>
+
+        <div class="session-progress" role="status" aria-live="polite">
+          <div class="session-progress-head">
+            <span>Ejercicio {{ step() }} de {{ sessionLength }}</span>
+            <span>{{ current.topic }}</span>
+          </div>
+          <div class="session-progress-track" aria-hidden="true">
+            <span [style.width.%]="progressPercent()"></span>
+          </div>
+        </div>
+
+        <p class="session-statement">{{ current.statement }}</p>
+
+        <fieldset
+          class="session-options"
+          role="radiogroup"
+          [disabled]="saving() || feedback() !== null"
+          aria-describedby="session-options-help"
+          aria-required="true"
+        >
+          <legend>Elige tu respuesta</legend>
+          <p class="session-options-help" id="session-options-help">
+            Selecciona una opción y comprueba el resultado.
+          </p>
+          @for (option of current.options; track $index; let i = $index) {
+            <label class="session-option" [class.is-selected]="selectedOption() === i">
+              <input
+                type="radio"
+                name="sessionOption"
+                [value]="i"
+                [checked]="selectedOption() === i"
+                (change)="selectOption(i)"
+              />
+              <span>{{ option }}</span>
+            </label>
+          }
+        </fieldset>
+
+        @if (error()) {
+          <div #errorRegion class="session-alert" role="alert" tabindex="-1">
+            <strong>No pudimos guardar el intento.</strong>
+            <p>{{ error() }}</p>
+            <p class="session-alert-hint">
+              Tu ejercicio y tu respuesta siguen aquí. Reintenta para continuar sin duplicados.
+            </p>
+          </div>
+        }
+
+        @if (feedback(); as result) {
+          <div
+            #feedbackRegion
+            class="session-feedback"
+            [class.is-correct]="result.correct"
+            [class.is-incorrect]="!result.correct"
+            data-testid="session-feedback"
+            role="status"
+            aria-live="polite"
+            tabindex="-1"
+          >
+            <strong>{{ result.correct ? '¡Correcto!' : 'Todavía no' }}</strong>
+            @if (!result.correct) {
+              <p>La respuesta correcta es <strong>{{ result.correctAnswer }}</strong>.</p>
+            }
+            <p>{{ result.explanation }}</p>
+            @if (result.errorHint) {
+              <p class="session-hint">Pista guardada: {{ result.errorHint }}</p>
+            }
+          </div>
+        }
+
+        <div class="session-actions">
+          @if (feedback() === null) {
+            <button
+              type="button"
+              class="button"
+              [disabled]="saving() || selectedOption() === null"
+              (click)="submit()"
+            >
+              @if (saving()) {
+                Guardando…
+              } @else if (error()) {
+                Reintentar guardado
+              } @else {
+                Comprobar y registrar
+              }
+            </button>
+          } @else {
+            <button type="button" class="button" (click)="next()">Siguiente ejercicio</button>
+          }
+          <span class="session-footnote">
+            Intento {{ step() }} de {{ sessionLength }} · {{ current.topic }}
+          </span>
+        </div>
+      }
+    </article>
+  </div>
+</section>

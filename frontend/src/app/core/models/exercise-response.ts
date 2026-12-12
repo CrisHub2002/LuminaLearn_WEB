@@ -9,6 +9,7 @@ export interface ExerciseResponse {
   masteredTopics: string | null;
   learningStyle: string | null;
   correct: boolean;
+  sessionId: string | null;
   createdAt: string;
 }
 
@@ -22,4 +23,5 @@ export interface ExerciseResponseRequest {
   masteredTopics: string | null;
   learningStyle: string | null;
   correct: boolean;
+  sessionId?: string | null;
 }

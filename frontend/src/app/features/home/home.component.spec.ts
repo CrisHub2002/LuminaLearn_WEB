@@ -7,6 +7,7 @@ import { EXERCISE_BANK } from '../../core/practice/exercise-bank';
 import { ExerciseResponse } from '../../core/models/exercise-response';
 import { HomeComponent } from './home.component';
 import { PracticeCoachComponent } from './practice-coach/practice-coach.component';
+import { PracticeSessionComponent } from './practice-session/practice-session.component';
 
 const API_URL = 'http://localhost:8080/api/exercise-responses';
 
@@ -22,6 +23,7 @@ function sample(overrides: Partial<ExerciseResponse> = {}): ExerciseResponse {
     masteredTopics: null,
     learningStyle: null,
     correct: true,
+    sessionId: null,
     createdAt: '2026-01-01T10:00:00Z',
     ...overrides,
   };
@@ -124,6 +126,39 @@ describe('HomeComponent', () => {
 
     expect(component.notice()).toContain('Práctica registrada');
     expect(component.total()).toBe(1);
+  });
+
+  it('conserva el sessionId al editar y lo envía en el PUT', () => {
+    const sessionId = '123e4567-e89b-42d3-a456-426614174000';
+    const edited = sample({ id: 9, alias: 'luna', sessionId });
+    component.responses.set([edited]);
+    fixture.detectChanges();
+
+    component.edit(edited);
+    expect(component.editingId()).toBe(9);
+    expect(component.editingSessionId()).toBe(sessionId);
+
+    component.submit();
+    const put = http.expectOne({ method: 'PUT', url: `${API_URL}/9` });
+    expect(put.request.body.sessionId).toBe(sessionId);
+    put.flush(sample({ id: 9, sessionId }));
+
+    http
+      .expectOne((request) => request.method === 'GET' && request.url.startsWith(API_URL))
+      .flush([]);
+    fixture.detectChanges();
+
+    expect(component.editingSessionId()).toBeNull();
+  });
+
+  it('resetea el sessionId de edición al cancelar', () => {
+    const sessionId = '123e4567-e89b-42d3-a456-426614174000';
+    component.edit(sample({ id: 9, sessionId }));
+    expect(component.editingSessionId()).toBe(sessionId);
+
+    component.cancelEdit();
+
+    expect(component.editingSessionId()).toBeNull();
   });
 
   it('muestra el estado vacío de la lista', () => {
@@ -289,5 +324,39 @@ describe('HomeComponent', () => {
     fixture.detectChanges();
 
     expect(coach.exercise()?.id).toBe('algebra-1');
+  });
+
+  it('integra la sesión de práctica con el plan y recarga los indicadores al guardar', () => {
+    const session = fixture.debugElement.query(By.directive(PracticeSessionComponent))
+      .componentInstance as PracticeSessionComponent;
+
+    expect(session.recommendedTopic()).toBeNull();
+    expect(session.reviewTopics()).toEqual([]);
+
+    component.responses.set([
+      sample({ id: 1, topic: 'Álgebra', correct: false }),
+      sample({ id: 2, topic: 'Fracciones', correct: true }),
+    ]);
+    fixture.detectChanges();
+
+    expect(session.recommendedTopic()).toBe('Álgebra');
+    expect(session.reviewTopics()).toEqual(['Álgebra', 'Fracciones']);
+
+    session.saved.emit('luna_42');
+    fixture.detectChanges();
+
+    http
+      .expectOne((request) => request.method === 'GET' && request.url.startsWith(API_URL))
+      .flush([]);
+    fixture.detectChanges();
+
+    expect(component.lastAlias()).toBe('luna_42');
+    expect(component.notice()).toContain('sesión');
+  });
+
+  it('enlaza la navegación y el plan con la sección de sesión', () => {
+    expect(fixture.nativeElement.querySelector('.main-nav a[href="#sesion"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.plan-actions a[href="#sesion"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('#sesion')).not.toBeNull();
   });
 });

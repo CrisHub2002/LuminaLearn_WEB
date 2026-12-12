@@ -34,14 +34,14 @@ public class ExerciseResponseService {
     @Transactional
     public ExerciseResponseDto create(ExerciseResponseRequest request) {
         ExerciseResponse response = new ExerciseResponse();
-        copy(request, response);
+        copy(request, response, true);
         return toDto(repository.save(response));
     }
 
     @Transactional
     public ExerciseResponseDto update(Long id, ExerciseResponseRequest request) {
         ExerciseResponse response = findEntity(id);
-        copy(request, response);
+        copy(request, response, false);
         return toDto(repository.save(response));
     }
 
@@ -55,8 +55,16 @@ public class ExerciseResponseService {
                 .orElseThrow(() -> new ExerciseResponseNotFoundException(id));
     }
 
-    private static void copy(ExerciseResponseRequest request, ExerciseResponse response) {
+    private static void copy(
+            ExerciseResponseRequest request,
+            ExerciseResponse response,
+            boolean overwriteSessionId
+    ) {
         response.setAlias(request.alias());
+        // En actualización, un sessionId ausente no debe borrar la agrupación existente.
+        if (overwriteSessionId || request.sessionId() != null) {
+            response.setSessionId(request.sessionId());
+        }
         response.setTopic(request.topic());
         response.setStatement(request.statement());
         response.setAnswer(request.answer());
@@ -75,6 +83,7 @@ public class ExerciseResponseService {
         return new ExerciseResponseDto(
                 response.getId(),
                 response.getAlias(),
+                response.getSessionId(),
                 response.getTopic(),
                 response.getStatement(),
                 response.getAnswer(),

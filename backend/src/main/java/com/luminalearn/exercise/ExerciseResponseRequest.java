@@ -16,6 +16,13 @@ public record ExerciseResponseRequest(
         )
         String alias,
 
+        @Size(max = 36, message = "El identificador de sesión no puede superar los 36 caracteres.")
+        @Pattern(
+                regexp = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                message = "El identificador de sesión debe tener formato UUID."
+        )
+        String sessionId,
+
         @NotBlank(message = "El tema es obligatorio.")
         @Size(max = 80, message = "El tema no puede superar los 80 caracteres.")
         String topic,

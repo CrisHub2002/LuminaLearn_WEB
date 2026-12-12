@@ -1,0 +1,469 @@
+:host {
+  display: block;
+}
+
+.session-section {
+  padding-top: 1.5rem;
+}
+
+.session-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  align-items: start;
+  gap: 4.5rem;
+}
+
+.session-copy h2 {
+  margin-bottom: 1.1rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.3rem, 4vw, 3.6rem);
+  font-weight: 500;
+}
+
+.session-copy > p:not(.eyebrow) {
+  color: var(--ink-soft);
+}
+
+.session-steps {
+  display: grid;
+  gap: 1rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.session-steps li {
+  display: flex;
+  gap: 0.85rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.session-steps li > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.session-steps strong {
+  display: block;
+  color: var(--ink);
+}
+
+.session-steps p {
+  margin: 0.15rem 0 0;
+  font-size: 0.86rem;
+}
+
+.session-review {
+  margin-top: 2rem;
+  padding: 1rem 1.2rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  background: var(--accent-soft);
+}
+
+.session-review > strong {
+  display: block;
+  color: var(--accent-deep);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.session-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}
+
+.session-chip {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid rgba(108, 92, 231, 0.25);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent-deep);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.session-chip:hover {
+  border-color: var(--accent);
+}
+
+.session-card {
+  padding: 2rem;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.session-card-head {
+  margin-bottom: 1.4rem;
+}
+
+.session-card-head .eyebrow {
+  margin-bottom: 0.5rem;
+}
+
+.session-card-head h3 {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-weight: 500;
+}
+
+.session-subcopy {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.session-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.2rem;
+}
+
+.session-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.session-topic {
+  color: var(--accent-deep);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.session-difficulty {
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.session-timer {
+  flex: none;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fffcf6;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.session-alias {
+  margin: 0.7rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+
+.session-form {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.session-recommendation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #f0d8ae;
+  border-radius: 14px;
+  background: var(--amber-soft);
+  color: #7f520c;
+  font-size: 0.84rem;
+}
+
+.session-recommendation p {
+  margin: 0;
+}
+
+.text-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-deep);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.text-button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.session-progress {
+  margin: 1.3rem 0 0;
+}
+
+.session-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--ink-soft);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.session-progress-track {
+  height: 8px;
+  margin-top: 0.45rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eee7da;
+}
+
+.session-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.35s ease;
+}
+
+.session-statement {
+  margin: 1.4rem 0 1.3rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 1.15;
+}
+
+.session-options {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.session-options legend {
+  margin-bottom: 0.35rem;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.session-options-help {
+  margin: 0 0 0.5rem;
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+}
+
+.session-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fffcf6;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.session-option:hover {
+  border-color: var(--accent);
+}
+
+.session-option.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12);
+}
+
+.session-option input {
+  accent-color: var(--accent);
+}
+
+.session-option span {
+  font-weight: 600;
+}
+
+.session-option:has(input:focus-visible) {
+  outline: 3px solid rgba(108, 92, 231, 0.5);
+  outline-offset: 2px;
+}
+
+.session-alert {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #efc4bf;
+  border-radius: 14px;
+  background: var(--danger-soft);
+  color: #7d2621;
+  font-size: 0.86rem;
+}
+
+.session-alert strong {
+  display: block;
+}
+
+.session-alert p {
+  margin: 0.2rem 0 0;
+}
+
+.session-alert-hint {
+  font-size: 0.8rem;
+}
+
+.session-feedback {
+  margin-top: 1rem;
+  padding: 1rem 1.2rem;
+  border-radius: 14px;
+}
+
+.session-feedback.is-correct {
+  background: var(--mint-soft);
+  color: #075f4c;
+}
+
+.session-feedback.is-incorrect {
+  background: var(--amber-soft);
+  color: #7d520c;
+}
+
+.session-feedback strong {
+  display: block;
+  font-size: 1rem;
+}
+
+.session-feedback p {
+  margin: 0.25rem 0 0;
+  font-size: 0.86rem;
+}
+
+.session-hint {
+  padding-top: 0.45rem;
+  border-top: 1px dashed rgba(125, 82, 12, 0.3);
+  font-size: 0.8rem;
+}
+
+.session-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--line);
+}
+
+.session-footnote {
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+}
+
+.session-summary h3 {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.4vw, 2.9rem);
+  font-weight: 500;
+}
+
+.session-summary-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1.4rem 0 0;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.session-summary-stats dt {
+  color: var(--ink-soft);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.session-summary-stats dd {
+  margin: 0.2rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.session-last-feedback {
+  margin-top: 1rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 14px;
+  background: var(--amber-soft);
+  color: #7d520c;
+  font-size: 0.84rem;
+}
+
+.session-last-feedback.is-correct {
+  background: var(--mint-soft);
+  color: #075f4c;
+}
+
+.session-last-feedback strong {
+  display: block;
+}
+
+.session-last-feedback p {
+  margin: 0.2rem 0 0;
+}
+
+@media (max-width: 1050px) {
+  .session-grid {
+    gap: 2.5rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .session-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .session-card {
+    padding: 1.25rem;
+  }
+
+  .session-statement {
+    font-size: 1.6rem;
+  }
+
+  .session-summary-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .session-actions .button {
+    flex: 1;
+  }
+
+  .session-footnote {
+    flex-basis: 100%;
+  }
+}
