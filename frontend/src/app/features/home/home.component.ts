@@ -28,6 +28,7 @@ import {
   buildTopicInsights,
   normalizeTopic,
 } from '../../core/insights/exercise-insights';
+import { buildReviewPlan } from '../../core/insights/review-plan';
 import { ExerciseResponse, ExerciseResponseRequest } from '../../core/models/exercise-response';
 import {
   EXERCISE_BANK,
@@ -38,12 +39,18 @@ import { ExerciseResponseService } from '../../core/services/exercise-response.s
 import { aliasWithoutEmailOrFullName } from '../../core/validators/alias.validator';
 import { PracticeCoachComponent } from './practice-coach/practice-coach.component';
 import { PracticeSessionComponent } from './practice-session/practice-session.component';
+import { ReviewPlanComponent } from './review-plan/review-plan.component';
 
 type ResponseSortOrder = 'recientes' | 'antiguas' | 'tiempo';
 
 @Component({
   selector: 'app-home',
-  imports: [ReactiveFormsModule, PracticeCoachComponent, PracticeSessionComponent],
+  imports: [
+    ReactiveFormsModule,
+    PracticeCoachComponent,
+    PracticeSessionComponent,
+    ReviewPlanComponent,
+  ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,6 +60,7 @@ export class HomeComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly formSection = viewChild<ElementRef<HTMLElement>>('formSection');
   private readonly practiceCoach = viewChild(PracticeCoachComponent);
+  private readonly practiceSession = viewChild(PracticeSessionComponent);
   private readonly dateFormatter = new Intl.DateTimeFormat('es-MX', {
     day: '2-digit',
     month: 'short',
@@ -127,10 +135,19 @@ export class HomeComponent implements OnInit {
   });
   readonly topicInsights = computed(() => buildTopicInsights(this.scopedResponses()));
   readonly recommendation = computed(() => buildRecommendation(this.topicInsights()));
-  readonly reviewTopics = computed(() => this.topicInsights().map((topic) => topic.topic));
-  readonly practiceAlias = computed(() =>
-    this.selectedAlias() === 'todos' ? this.lastAlias() : this.selectedAlias(),
-  );
+  readonly reviewPlan = computed(() => buildReviewPlan(this.topicInsights()));
+  readonly reviewTopics = computed(() => this.reviewPlan().map((item) => item.topic));
+  readonly practiceAlias = computed(() => {
+    const selected = this.selectedAlias();
+    if (selected !== 'todos') {
+      return selected;
+    }
+    const last = this.lastAlias();
+    if (last && this.aliases().includes(last)) {
+      return last;
+    }
+    return this.aliases()[0] ?? '';
+  });
   readonly availableTopics = computed(() =>
     [...new Set(this.scopedResponses().map((response) => response.topic.trim()))]
       .filter((topic) => topic.length > 0)
@@ -328,6 +345,12 @@ export class HomeComponent implements OnInit {
     this.lastAlias.set(alias);
     this.notice.set('Intento de la sesión guardado. Tu plan y tus indicadores se actualizaron.');
     this.loadResponses();
+  }
+
+  onReviewPractice(topic: string): void {
+    this.practiceSession()?.start(topic, this.practiceAlias());
+    // El desplazamiento no mueve el foco: el botón que abrió la sesión lo conserva.
+    document.getElementById('sesion')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   onAliasChange(event: Event): void {

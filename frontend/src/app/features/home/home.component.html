@@ -451,6 +451,17 @@
           }
         </article>
       </div>
+
+      @if (loading()) {
+        <div class="review-plan-loading" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <p class="sr-only" role="status">Cargando tu cola de repaso…</p>
+      } @else {
+        <app-review-plan [plan]="reviewPlan()" (practiceRequested)="onReviewPractice($event)" />
+      }
     </div>
   </section>
 
