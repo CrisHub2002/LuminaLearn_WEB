@@ -8,6 +8,7 @@ import { ExerciseResponse } from '../../core/models/exercise-response';
 import { HomeComponent } from './home.component';
 import { PracticeCoachComponent } from './practice-coach/practice-coach.component';
 import { PracticeSessionComponent } from './practice-session/practice-session.component';
+import { ReviewPlanComponent } from './review-plan/review-plan.component';
 
 const API_URL = 'http://localhost:8080/api/exercise-responses';
 
@@ -352,6 +353,86 @@ describe('HomeComponent', () => {
 
     expect(component.lastAlias()).toBe('luna_42');
     expect(component.notice()).toContain('sesión');
+  });
+
+  it('calcula y muestra la cola de repaso priorizada', () => {
+    component.responses.set([
+      sample({ id: 1, topic: 'Álgebra', correct: false }),
+      sample({ id: 2, topic: 'Álgebra', correct: false }),
+      sample({ id: 3, topic: 'Fracciones', correct: true }),
+      sample({ id: 4, topic: 'Fracciones', correct: true }),
+      sample({ id: 5, topic: 'Geometría', correct: false }),
+    ]);
+    fixture.detectChanges();
+
+    expect(component.reviewPlan().map((item) => item.topic)).toEqual([
+      'Álgebra',
+      'Geometría',
+      'Fracciones',
+    ]);
+    expect(component.reviewTopics()).toEqual(['Álgebra', 'Geometría', 'Fracciones']);
+    expect(component.recommendation().topic).toBe(component.reviewPlan()[0].topic);
+
+    const reviewPlan = fixture.nativeElement.querySelector('app-review-plan') as HTMLElement;
+    expect(reviewPlan).not.toBeNull();
+    expect(reviewPlan.textContent).toContain('Primero en tu cola');
+    expect(reviewPlan.textContent).toContain('Álgebra');
+    expect(reviewPlan.textContent).toContain('Prioridad alta');
+  });
+
+  it('inicia la sesión con el tema de la tarjeta elegida de la cola', () => {
+    component.responses.set([
+      sample({ id: 1, topic: 'Álgebra', correct: false }),
+      sample({ id: 2, topic: 'Fracciones', correct: true }),
+    ]);
+    component.lastAlias.set('luna');
+    fixture.detectChanges();
+
+    const reviewDebug = fixture.debugElement.query(By.directive(ReviewPlanComponent));
+    const buttons = reviewDebug.nativeElement.querySelectorAll(
+      '.review-start',
+    ) as NodeListOf<HTMLButtonElement>;
+    expect(buttons.length).toBe(2);
+
+    buttons[1].click();
+    fixture.detectChanges();
+
+    const session = fixture.debugElement.query(By.directive(PracticeSessionComponent))
+      .componentInstance as PracticeSessionComponent;
+    expect(session.phase()).toBe('active');
+    expect(session.form.controls.alias.value).toBe('luna');
+    expect(session.form.controls.focusTopic.value).toBe('Fracciones');
+    expect(session.exercise()?.topic).toBe('Fracciones');
+
+    session.restart();
+  });
+
+  it('recalcula la cola de repaso después de guardar una sesión', () => {
+    component.responses.set([
+      sample({ id: 1, topic: 'Álgebra', correct: false }),
+      sample({ id: 2, topic: 'Fracciones', correct: true }),
+    ]);
+    fixture.detectChanges();
+    expect(component.reviewPlan()[0].topic).toBe('Álgebra');
+
+    const session = fixture.debugElement.query(By.directive(PracticeSessionComponent))
+      .componentInstance as PracticeSessionComponent;
+    session.saved.emit('luna');
+
+    http
+      .expectOne((request) => request.method === 'GET' && request.url.startsWith(API_URL))
+      .flush([
+        sample({ id: 1, topic: 'Álgebra', correct: false }),
+        sample({ id: 2, topic: 'Fracciones', correct: true }),
+        sample({ id: 3, topic: 'Álgebra', correct: true }),
+        sample({ id: 4, topic: 'Fracciones', correct: false }),
+        sample({ id: 5, topic: 'Fracciones', correct: false }),
+      ]);
+    fixture.detectChanges();
+
+    expect(component.reviewPlan()[0].topic).toBe('Fracciones');
+    expect(component.reviewPlan()[0].successRate).toBe(33);
+    expect(component.reviewTopics()[0]).toBe('Fracciones');
   });
 
   it('enlaza la navegación y el plan con la sección de sesión', () => {

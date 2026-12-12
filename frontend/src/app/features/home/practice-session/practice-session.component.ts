@@ -118,7 +118,7 @@ export class PracticeSessionComponent implements OnInit, OnDestroy {
     effect(() => {
       const alias = this.defaultAlias();
       const control = this.form.controls.alias;
-      if (alias && !control.value) {
+      if (this.phase() === 'setup' && alias && (!control.value || control.pristine)) {
         control.setValue(alias);
       }
     });
@@ -145,12 +145,15 @@ export class PracticeSessionComponent implements OnInit, OnDestroy {
     this.form.controls.focusTopic.setValue(topic);
   }
 
-  start(topic?: string): void {
+  start(topic?: string, activeAlias?: string): void {
     if (this.saving()) {
       return;
     }
     if (this.phase() === 'active' && this.summary() === null) {
       return;
+    }
+    if (activeAlias !== undefined) {
+      this.form.controls.alias.setValue(activeAlias);
     }
     if (topic !== undefined) {
       this.form.controls.focusTopic.setValue(topic);
