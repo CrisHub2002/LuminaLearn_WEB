@@ -21,6 +21,9 @@ public class ExerciseResponse {
     @Column(nullable = false, length = 40)
     private String alias;
 
+    @Column(name = "session_id", length = 36)
+    private String sessionId;
+
     @Column(nullable = false, length = 80)
     private String topic;
 
@@ -66,6 +69,14 @@ public class ExerciseResponse {
 
     public void setAlias(String alias) {
         this.alias = alias;
+    }
+
+    public String getSessionId() {
+        return sessionId;
+    }
+
+    public void setSessionId(String sessionId) {
+        this.sessionId = sessionId;
     }
 
     public String getTopic() {

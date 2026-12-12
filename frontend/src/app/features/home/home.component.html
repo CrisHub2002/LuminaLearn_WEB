@@ -14,6 +14,7 @@
       <a href="#progreso">Progreso</a>
       <a href="#practica">Práctica</a>
       <a href="#practica-guiada">Guía</a>
+      <a href="#sesion">Sesión</a>
       <a href="#banco">Banco</a>
       <a href="#respuestas">Respuestas</a>
     </nav>
@@ -363,6 +364,7 @@
 
             <div class="plan-actions">
               <a class="button plan-primary" href="#practica-guiada">Practicar ahora</a>
+              <a class="button plan-secondary" href="#sesion">Sesión de 5</a>
               <a class="button button-ghost plan-secondary" href="#practica">Registrar manual</a>
             </div>
 
@@ -676,6 +678,14 @@
       [masteryLevel]="recommendation().mastery"
       [defaultAlias]="practiceAlias()"
       (saved)="onPracticeSaved($event)"
+    />
+
+    <app-practice-session
+      [recommendedTopic]="recommendation().topic"
+      [masteryLevel]="recommendation().mastery"
+      [defaultAlias]="practiceAlias()"
+      [reviewTopics]="reviewTopics()"
+      (saved)="onSessionSaved($event)"
     />
   }
 
