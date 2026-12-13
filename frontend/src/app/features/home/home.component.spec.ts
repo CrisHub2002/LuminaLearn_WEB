@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { ACTIVE_COURSE_STORAGE_KEY, COURSE_CATALOG } from '../../core/catalog/course-catalog';
 import { DEMO_ALIASES, DEMO_RESPONSES } from '../../core/demo/demo-responses';
 import { EXERCISE_BANK } from '../../core/practice/exercise-bank';
 import { ExerciseResponse } from '../../core/models/exercise-response';
@@ -36,6 +37,7 @@ describe('HomeComponent', () => {
   let http: HttpTestingController;
 
   beforeEach(async () => {
+    localStorage.removeItem(ACTIVE_COURSE_STORAGE_KEY);
     await TestBed.configureTestingModule({
       imports: [HomeComponent],
       providers: [provideHttpClient(), provideHttpClientTesting()],
@@ -433,6 +435,79 @@ describe('HomeComponent', () => {
     expect(component.reviewPlan()[0].topic).toBe('Fracciones');
     expect(component.reviewPlan()[0].successRate).toBe(33);
     expect(component.reviewTopics()[0]).toBe('Fracciones');
+  });
+
+  it('limita la ruta y el coach al alias que se usará para practicar', () => {
+    component.responses.set([
+      sample({ id: 1, alias: 'luna', topic: 'Álgebra' }),
+      sample({ id: 2, alias: 'sol', topic: 'Geometría' }),
+    ]);
+    component.lastAlias.set('luna');
+    fixture.detectChanges();
+
+    expect(component.journeyResponses().map((response) => response.id)).toEqual([1]);
+  });
+
+  it('asigna una ruta, la persiste y muestra el progreso del alias visible', () => {
+    component.responses.set([sample({ id: 1, topic: 'Álgebra', correct: false })]);
+    fixture.detectChanges();
+
+    component.assignCourse(COURSE_CATALOG[0]);
+    fixture.detectChanges();
+
+    expect(component.activeCourseId()).toBe(COURSE_CATALOG[0].id);
+    expect(component.activeCourse()?.name).toBe('Matemática esencial');
+    expect(localStorage.getItem(ACTIVE_COURSE_STORAGE_KEY)).toBe(COURSE_CATALOG[0].id);
+    expect(component.notice()).toContain('Ruta');
+    expect(fixture.nativeElement.querySelector('#ruta')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="active-route"]')).not.toBeNull();
+  });
+
+  it('restaura la ruta activa desde localStorage', () => {
+    localStorage.setItem(ACTIVE_COURSE_STORAGE_KEY, 'algebra-paso-a-paso');
+
+    component.ngOnInit();
+    http
+      .expectOne((request) => request.method === 'GET' && request.url.startsWith(API_URL))
+      .flush([]);
+
+    expect(component.activeCourseId()).toBe('algebra-paso-a-paso');
+    expect(component.activeCourse()?.name).toBe('Álgebra paso a paso');
+  });
+
+  it('descarta una ruta desconocida guardada en localStorage', () => {
+    localStorage.setItem(ACTIVE_COURSE_STORAGE_KEY, 'curso-retirado');
+
+    component.ngOnInit();
+    http
+      .expectOne((request) => request.method === 'GET' && request.url.startsWith(API_URL))
+      .flush([]);
+
+    expect(component.activeCourseId()).toBeNull();
+    expect(localStorage.getItem(ACTIVE_COURSE_STORAGE_KEY)).toBeNull();
+  });
+
+  it('inicia una sesión desde una asignatura de la ruta con el alias activo', () => {
+    component.responses.set([sample({ id: 1, alias: 'luna', topic: 'Fracciones' })]);
+    component.lastAlias.set('luna');
+    fixture.detectChanges();
+
+    component.onCoursePractice('Fracciones');
+    fixture.detectChanges();
+
+    const session = fixture.debugElement.query(By.directive(PracticeSessionComponent))
+      .componentInstance as PracticeSessionComponent;
+    expect(session.phase()).toBe('active');
+    expect(session.form.controls.alias.value).toBe('luna');
+    expect(session.form.controls.focusTopic.value).toBe('Fracciones');
+    session.restart();
+  });
+
+  it('expone la ruta y el coach en la navegación principal', () => {
+    expect(fixture.nativeElement.querySelector('.main-nav a[href="#ruta"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.main-nav a[href="#coach"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('app-learning-path')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('app-learning-analyzer')).not.toBeNull();
   });
 
   it('enlaza la navegación y el plan con la sección de sesión', () => {

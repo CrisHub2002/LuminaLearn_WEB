@@ -11,15 +11,15 @@
     </a>
 
     <nav class="main-nav" aria-label="Navegación principal">
+      <a href="#ruta">Mi ruta</a>
       <a href="#progreso">Progreso</a>
-      <a href="#practica">Práctica</a>
-      <a href="#practica-guiada">Guía</a>
+      <a href="#coach">Coach</a>
       <a href="#sesion">Sesión</a>
       <a href="#banco">Banco</a>
-      <a href="#respuestas">Respuestas</a>
+      <a href="#respuestas">Historial</a>
     </nav>
 
-    <a class="button button-small header-cta" href="#practica">Nueva respuesta</a>
+    <a class="button button-small header-cta" href="#practica">Nueva práctica</a>
   </div>
 </header>
 
@@ -27,24 +27,25 @@
   <section id="inicio" class="hero">
     <div class="container hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-dot"></span> Práctica que ilumina</p>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> Ruta, práctica y señales claras</p>
         <h1>Aprende de cada intento, <em>no solo del resultado.</em></h1>
         <p class="hero-lead">
-          Registra tus ejercicios, detecta los errores que se repiten y observa cómo tu precisión
-          mejora con el tiempo. Sin cuentas y sin datos personales.
+          Elige un curso, registra tus ejercicios y observa qué asignatura necesita tu atención.
+          El coach convierte tus respuestas en un siguiente paso concreto. Sin cuentas y sin datos
+          personales.
         </p>
         <div class="hero-actions">
-          <a class="button" href="#practica">Registrar una práctica</a>
-          <a class="button button-ghost" href="#progreso">Ver mi progreso</a>
+          <a class="button" href="#ruta">Elegir mi ruta</a>
+          <a class="button button-ghost" href="#coach">Analizar mi práctica</a>
         </div>
         <ul class="hero-points">
           <li>
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
-            Solo necesitas un alias
+            Cursos con asignaturas ya creadas
           </li>
           <li>
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
-            Indicadores calculados al instante
+            Coach simulado con reglas, no IA
           </li>
         </ul>
       </div>
@@ -88,11 +89,20 @@
           </div>
         </div>
 
+        <a class="visual-route" href="#ruta" [class.is-empty]="!activeCourse()">
+          <span class="visual-route-kicker">Mi ruta</span>
+          <strong>{{ activeCourse()?.name || 'Elige un curso' }}</strong>
+          <span>
+            {{ activeCourse() ? 'Ver progreso por asignatura' : '4 rutas disponibles' }}
+            <span aria-hidden="true">→</span>
+          </span>
+        </a>
+
         <div class="visual-chip chip-one">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14" /></svg>
           Un error es una pista
         </div>
-        <div class="visual-chip chip-two">Progreso visible</div>
+        <div class="visual-chip chip-two">Coach listo</div>
       </div>
     </div>
   </section>
@@ -157,6 +167,14 @@
       </article>
     </div>
   </section>
+
+  <app-learning-path
+    [responses]="journeyResponses()"
+    [activeCourseId]="activeCourseId()"
+    [practiceAlias]="practiceAlias()"
+    (courseAssigned)="assignCourse($event)"
+    (practiceRequested)="onCoursePractice($event)"
+  />
 
   <section id="progreso" class="section progress-section">
     <div class="container">
@@ -464,6 +482,14 @@
       }
     </div>
   </section>
+
+  <app-learning-analyzer
+    [responses]="journeyResponses()"
+    [activeCourse]="activeCourse()"
+    [alias]="practiceAlias()"
+    (startSession)="onCoachSession($event)"
+    (assignCourse)="assignCourse($event)"
+  />
 
   <section id="practica" class="section practice-section" #formSection>
     <div class="container practice-grid">

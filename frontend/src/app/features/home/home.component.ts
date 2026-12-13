@@ -12,6 +12,11 @@ import {
 } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { concatMap, finalize, from, toArray } from 'rxjs';
+import {
+  ACTIVE_COURSE_STORAGE_KEY,
+  Course,
+  findCourse,
+} from '../../core/catalog/course-catalog';
 import { DEMO_ALIAS, DEMO_ALIASES, DEMO_RESPONSES } from '../../core/demo/demo-responses';
 import {
   DailyActivity,
@@ -37,6 +42,8 @@ import {
 } from '../../core/practice/exercise-bank';
 import { ExerciseResponseService } from '../../core/services/exercise-response.service';
 import { aliasWithoutEmailOrFullName } from '../../core/validators/alias.validator';
+import { LearningAnalyzerComponent } from './learning-analyzer/learning-analyzer.component';
+import { LearningPathComponent } from './learning-path/learning-path.component';
 import { PracticeCoachComponent } from './practice-coach/practice-coach.component';
 import { PracticeSessionComponent } from './practice-session/practice-session.component';
 import { ReviewPlanComponent } from './review-plan/review-plan.component';
@@ -47,6 +54,8 @@ type ResponseSortOrder = 'recientes' | 'antiguas' | 'tiempo';
   selector: 'app-home',
   imports: [
     ReactiveFormsModule,
+    LearningPathComponent,
+    LearningAnalyzerComponent,
     PracticeCoachComponent,
     PracticeSessionComponent,
     ReviewPlanComponent,
@@ -102,7 +111,9 @@ export class HomeComponent implements OnInit {
   readonly sortOrder = signal<ResponseSortOrder>('recientes');
   readonly bankTopic = signal('todos');
   readonly bankDifficulty = signal<'todas' | PracticeDifficulty>('todas');
+  readonly activeCourseId = signal<string | null>(null);
 
+  readonly activeCourse = computed(() => findCourse(this.activeCourseId()));
   readonly aliases = computed(() =>
     [...new Set(this.responses().map((response) => response.alias))].sort((left, right) =>
       left.localeCompare(right, 'es'),
@@ -147,6 +158,12 @@ export class HomeComponent implements OnInit {
       return last;
     }
     return this.aliases()[0] ?? '';
+  });
+  readonly journeyResponses = computed(() => {
+    const alias = this.practiceAlias();
+    return alias
+      ? this.responses().filter((response) => response.alias === alias)
+      : [];
   });
   readonly availableTopics = computed(() =>
     [...new Set(this.scopedResponses().map((response) => response.topic.trim()))]
@@ -270,6 +287,7 @@ export class HomeComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.restoreActiveCourse();
     this.loadResponses();
   }
 
@@ -348,9 +366,31 @@ export class HomeComponent implements OnInit {
   }
 
   onReviewPractice(topic: string): void {
-    this.practiceSession()?.start(topic, this.practiceAlias());
+    this.startPracticeSession(topic);
     // El desplazamiento no mueve el foco: el botón que abrió la sesión lo conserva.
     document.getElementById('sesion')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  onCoursePractice(topic: string): void {
+    this.startPracticeSession(topic);
+    document.getElementById('sesion')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  onCoachSession(topic: string): void {
+    this.startPracticeSession(topic);
+    document.getElementById('sesion')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  assignCourse(course: Course): void {
+    this.activeCourseId.set(course.id);
+    try {
+      localStorage.setItem(ACTIVE_COURSE_STORAGE_KEY, course.id);
+    } catch {
+      // El navegador puede bloquear el almacenamiento; la ruta sigue activa en esta sesión.
+    }
+    this.notice.set(
+      `Ruta "${course.name}" asignada. Tu avance se calculará con el alias visible.`,
+    );
   }
 
   onAliasChange(event: Event): void {
@@ -587,6 +627,23 @@ export class HomeComponent implements OnInit {
         return 'Mantener';
       case 'sin-datos':
         return 'Primer paso';
+    }
+  }
+
+  private startPracticeSession(topic: string): void {
+    this.practiceSession()?.start(topic, this.practiceAlias());
+  }
+
+  private restoreActiveCourse(): void {
+    try {
+      const stored = localStorage.getItem(ACTIVE_COURSE_STORAGE_KEY);
+      if (stored && findCourse(stored)) {
+        this.activeCourseId.set(stored);
+      } else if (stored) {
+        localStorage.removeItem(ACTIVE_COURSE_STORAGE_KEY);
+      }
+    } catch {
+      // La app funciona sin persistencia si el navegador bloquea localStorage.
     }
   }
 

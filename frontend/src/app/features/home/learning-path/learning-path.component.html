@@ -1,0 +1,173 @@
+<section id="ruta" class="section learning-path-section" aria-labelledby="ruta-title">
+  <div class="container">
+    <div class="section-heading route-heading">
+      <div>
+        <p class="eyebrow">Mi ruta</p>
+        <h2 id="ruta-title">Un curso, varias asignaturas, un siguiente paso</h2>
+      </div>
+      <p class="section-intro">
+        Elige una ruta creada para practicar matemáticas con intención. Tu avance se calcula con los
+        intentos que ya registraste; no necesitas crear una cuenta.
+      </p>
+    </div>
+
+    @if (activeCourse(); as course) {
+      @if (activeProgress(); as progress) {
+        <article
+          class="route-active"
+          data-testid="active-route"
+          [attr.data-accent]="course.accent"
+          aria-live="polite"
+        >
+          <div class="route-active-copy">
+            <div class="route-active-top">
+              <span class="route-label">Ruta activa</span>
+              <span class="route-status" [attr.data-status]="progress.status">
+                {{ statusLabel(progress.status) }}
+              </span>
+            </div>
+            <h3>{{ course.name }}</h3>
+            <p>{{ course.tagline }}</p>
+            <p class="route-alias">
+              Progreso de <strong>{{ practiceAlias() || 'tu alias activo' }}</strong>
+            </p>
+          </div>
+
+          <div class="route-active-progress">
+            <div class="route-progress-head">
+              <span>Avance de ruta</span>
+              <strong>{{ progress.completion }}%</strong>
+            </div>
+            <div
+              class="route-progress-track"
+              role="progressbar"
+              aria-label="Avance de la ruta activa"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-valuenow]="progress.completion"
+            >
+              <span [style.width.%]="progress.completion"></span>
+            </div>
+            <div class="route-progress-meta">
+              <span>{{ progress.attempts }} intentos</span>
+              <span>{{ progress.successRate }}% de aciertos</span>
+              <span>{{ courseSubjectCount(progress) }}</span>
+            </div>
+            @if (progress.nextSubject; as next) {
+              <div class="route-next">
+                <div>
+                  <span>Siguiente foco</span>
+                  <strong>{{ next.subject.name }}</strong>
+                </div>
+                <button
+                  type="button"
+                  class="button button-small"
+                  (click)="practice(next.subject.topic)"
+                  [attr.aria-label]="'Practicar ' + next.subject.name + ' desde la ruta'"
+                >
+                  Practicar
+                </button>
+              </div>
+            }
+          </div>
+
+          <ol class="route-subjects" aria-label="Asignaturas de la ruta activa">
+            @for (subject of progress.subjects; track subject.subject.id) {
+              <li class="route-subject" data-testid="route-subject">
+                <div class="route-subject-copy">
+                  <strong>{{ subject.subject.name }}</strong>
+                  <span>
+                    {{ subject.attempts }}
+                    {{ subject.attempts === 1 ? 'intento' : 'intentos' }} ·
+                    {{ subject.successRate }}% de aciertos
+                  </span>
+                </div>
+                <span class="subject-mastery" [attr.data-mastery]="subject.mastery">
+                  {{ masteryLabel(subject.mastery) }}
+                </span>
+                <button
+                  type="button"
+                  class="route-subject-action"
+                  (click)="practice(subject.subject.topic)"
+                  [attr.aria-label]="'Practicar ' + subject.subject.name"
+                >
+                  Abrir
+                </button>
+              </li>
+            }
+          </ol>
+        </article>
+      }
+    } @else {
+      <div class="route-empty" data-testid="route-empty">
+        <span class="route-empty-mark" aria-hidden="true">+</span>
+        <div>
+          <strong>Tu ruta empieza con una decisión.</strong>
+          <p>
+            Elige uno de los cursos del catálogo. La ruta guarda el curso en este navegador y usa tu
+            alias visible para medir el avance.
+          </p>
+        </div>
+        <a class="button button-small" href="#catalogo-rutas">Ver cursos</a>
+      </div>
+    }
+
+    <div class="route-catalog" id="catalogo-rutas">
+      <div class="route-catalog-head">
+        <div>
+          <p class="eyebrow">Cursos disponibles</p>
+          <h3>Elige cómo quieres avanzar</h3>
+        </div>
+        <span class="catalog-count">{{ cards().length }} rutas creadas</span>
+      </div>
+
+      <div class="course-grid">
+        @for (card of cards(); track card.course.id) {
+          <article
+            class="course-card"
+            data-testid="course-card"
+            [attr.data-accent]="card.course.accent"
+            [class.is-active]="card.course.id === activeCourseId()"
+          >
+            <div class="course-card-top">
+              <span class="course-level">{{ card.course.level }}</span>
+              <span class="course-scope">{{ card.course.scope }}</span>
+            </div>
+            <h4>{{ card.course.name }}</h4>
+            <p class="course-tagline">{{ card.course.tagline }}</p>
+            <p class="course-description">{{ card.course.description }}</p>
+
+            <div class="course-subjects" aria-label="Asignaturas del curso">
+              @for (subject of card.course.subjects; track subject.id) {
+                <span>{{ subject.name }}</span>
+              }
+            </div>
+
+            <div class="course-card-footer">
+              <div class="course-progress">
+                <span>Avance</span>
+                <strong>{{ card.progress.completion }}%</strong>
+                <div class="course-progress-track" aria-hidden="true">
+                  <span [style.width.%]="card.progress.completion"></span>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="course-assign"
+                [disabled]="card.course.id === activeCourseId()"
+                (click)="assignCourse(card.course)"
+                [attr.aria-label]="
+                  card.course.id === activeCourseId()
+                    ? card.course.name + ' ya es tu ruta activa'
+                    : 'Asignar ' + card.course.name + ' a mi ruta'
+                "
+              >
+                {{ card.course.id === activeCourseId() ? 'Ruta activa' : 'Asignar a mi ruta' }}
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </div>
+</section>

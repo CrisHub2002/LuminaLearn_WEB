@@ -1,12 +1,13 @@
 # Evidencias de la aplicación
 
-Capturas reales de Lumina Learn 2.0 tomadas el **12 de diciembre de 2026** sobre la aplicación en ejecución, no sobre un mock:
+Capturas reales de Lumina Learn 2.0 tomadas el **13 de diciembre de 2026** sobre la aplicación en
+ejecución, no sobre un mock:
 
 - Frontend Angular en `http://127.0.0.1:4200`.
 - Backend Spring Boot en `http://localhost:8080`.
 - PostgreSQL 17 local en `localhost:5434`, base `luminalearn`.
 - Flyway aplicó las migraciones 1, 2 y 3; la migración 3 agregó `session_id`.
-- Capturas tomadas con Playwright y Chrome Headless.
+- Capturas tomadas con Playwright y Chrome Headless 159.
 
 ## Flujo 1: sesión de práctica adaptativa
 
@@ -29,19 +30,56 @@ La sesión se inició con el alias `luna_42` y el tema foco `Geometría`. Se gua
 | `repaso-03-cola-actualizada.png` | Cola recalculada tras cerrar la sesión: Geometría 40 %, Fracciones 67 %, Álgebra 75 %. |
 | `repaso-04-cola-movil.png` | Cola responsive en móvil (captura de 351 px de ancho), sin desbordamiento horizontal. |
 
+## Flujo 3: ruta de aprendizaje y coach simulado
+
+La ruta y el coach trabajan con el alias que se usará en la sesión. En esta ejecución el alias activo
+era `luna_42`, con **12 intentos** en los cuatro temas del curso.
+
+| Archivo | Momento observado |
+| --- | --- |
+| `ruta-01-catalogo.png` | Ruta activa «Matemática esencial»: 53 % de avance, 12 intentos, 58 % de aciertos, cuatro asignaturas y siguiente foco **Fracciones**. |
+| `ruta-02-catalogo.png` | Catálogo de cuatro cursos creados, con nivel, alcance, asignaturas, avance y acción para asignar la ruta. |
+| `coach-01-listo.png` | Coach en estado listo: 12 intentos en cuatro temas, etiqueta «Simulación determinista · sin IA» y acción explícita. |
+| `coach-02-cargando.png` | Simulación en curso: 25 %, cuatro etapas anunciadas y esqueletos de carga; no hay petición de red. |
+| `coach-03-resultado.png` | Resultado determinista: foco **Fracciones** (50 % en 4 intentos), punto fuerte Álgebra, dos ejercicios del banco y curso relacionado. |
+| `coach-04-sesion-desde-coach.png` | «Iniciar sesión enfocada» abre la sesión en **Fracciones** con `luna_42`, ejercicio 1 de 5. |
+| `ruta-04-sesion.png` | «Practicar» en el siguiente foco de la ruta abre la misma sesión contextual en **Fracciones**. |
+| `ruta-03-movil.png` | Ruta activa en viewport de 390 × 844; las tarjetas se apilan sin desbordamiento horizontal. |
+| `coach-05-movil.png` | Coach en móvil: etiqueta, explicación, acción principal a ancho completo y estado listo. |
+
+Las capturas de escritorio usan un viewport de **1440 × 1000**. Las móviles usan **390 × 844**; el
+ancho de documento medido fue **375 px**, igual al ancho de cliente, por lo que no existe
+desplazamiento horizontal. El coach espera cuatro etapas de **650 ms** y calcula el resultado con las
+mismas reglas del plan y del banco de ejercicios. No se llama a un modelo ni a un servicio externo.
+
 ## Observaciones verificables
 
 - La primera tarjeta de la cola fue **Geometría / Prioridad alta**, con 3 intentos y 33 % de acierto en la carga inicial.
 - Al seleccionar la acción de esa tarjeta, la sesión abrió **Geometría** y conservó **`luna_42`** como alias activo.
 - Después de cerrar la sesión, la cola se recalculó con los nuevos intentos: **Geometría 40 %**, **Fracciones 67 %** y **Álgebra 75 %**.
-- La vista móvil se comprobó con un viewport estrecho; la captura mide **351 px de ancho** y no muestra desbordamiento horizontal.
+- La ruta persistió en `localStorage` (`lumina-learn-active-course-v1`) después de recargar la página.
+- El coach mostró 25 % al iniciar la primera etapa y 100 % al terminar; el resultado no apareció antes de completar la simulación.
+- Los accesos de ruta y coach iniciaron la sesión con el tema foco y el alias visibles; no se creó una cuenta ni se enviaron datos personales.
+- La vista móvil se comprobó con un viewport estrecho; las capturas no muestran desbordamiento horizontal.
 - No se inventaron ni editaron capturas; todas corresponden a la app real.
+
+## Pruebas y build de la entrega
+
+```text
+Backend:  mvn test ................................ 21/21, BUILD SUCCESS
+Frontend: npx ng test --watch=false ................ 114/114 SUCCESS
+Frontend: npx ng build ............................. BUILD SUCCESS
+OpenSpec: openspec validate add-learning-journey --strict ... válido
+```
 
 ## Limitaciones
 
 - La base de datos usada para la evidencia es un PostgreSQL 17 local instalado en el equipo, no el contenedor PostgreSQL 16 de `Docker/docker-compose.yml`. El esquema y las migraciones son los mismos.
+- El coach es una **simulación determinista**: la espera es visual y las recomendaciones se calculan con reglas locales. No hay IA, modelo, tokens ni llamadas a un proveedor externo.
+- La ruta activa se guarda en el navegador, no en el backend; no contiene datos personales y puede perderse al limpiar el almacenamiento.
 - El despliegue público de la v2.0 se realiza al final del proyecto; estas capturas son de la ejecución local.
-- La cola móvil se capturó con viewport de 390 px; no se ejecutó un dispositivo físico.
+- Las capturas móviles se tomaron con un viewport de 390 px; no se ejecutó un dispositivo físico.
+- La accesibilidad se comprobó con DOM/ARIA y navegación por teclado básica; no se ejecutó un lector de pantalla.
 
 ## Reproducción
 
