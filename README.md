@@ -108,6 +108,55 @@ La API queda en `http://localhost:8080`.
 - Swagger UI: `http://localhost:8080/swagger-ui/index.html`
 - Healthcheck: `http://localhost:8080/actuator/health`
 
+### Problemas frecuentes de conexión con PostgreSQL
+
+Si el backend falla con `Connection to localhost:5434 refused`, PostgreSQL no está escuchando en ese
+puerto. Comprueba que Docker Desktop esté iniciado y que el contenedor esté saludable:
+
+```powershell
+cd Docker
+docker compose ps
+Test-NetConnection localhost -Port 5434
+```
+
+Si el contenedor no aparece o está detenido, ejecuta `docker compose up -d` y revisa los logs con
+`docker compose logs luminalearn_postgresql`.
+
+Si el error es `The server requested SCRAM-based authentication, but no password was provided`, el
+backend no recibió `SPRING_DATASOURCE_PASSWORD`. El backend no lee `Docker/.env` automáticamente;
+define la variable en la misma terminal o en la configuración de ejecución de tu IDE antes de
+arrancar Maven:
+
+```powershell
+cd backend
+$env:SPRING_DATASOURCE_PASSWORD = "TU_CLAVE_LOCAL"
+mvn spring-boot:run
+```
+
+Si el volumen de Docker ya existía con otra contraseña, cambiar `Docker/.env` no actualiza la clave
+de la base. La alternativa no destructiva es cambiarla desde dentro del contenedor, que conserva los
+datos:
+
+```powershell
+cd Docker
+$pgPass = "TU_CLAVE_LOCAL"
+
+docker exec luminalearn_postgresql psql -U luminalearn -d luminalearn -c "ALTER ROLE luminalearn WITH PASSWORD '$pgPass';"
+Set-Content -Path .env -Value "POSTGRES_PASSWORD=$pgPass" -Encoding ascii
+```
+
+Después define `$env:SPRING_DATASOURCE_PASSWORD` con esa misma clave en la terminal del backend.
+Verifica la autenticación por el puerto publicado:
+
+```powershell
+$env:PGPASSWORD = $pgPass
+& "C:\Program Files\PostgreSQL\17\bin\psql.exe" -h localhost -p 5434 -U luminalearn -d luminalearn -c "select 1;"
+```
+
+No versiones `Docker/.env` ni incluyas contraseñas reales en documentación, capturas o logs. Si no
+necesitas conservar los datos locales, `docker compose down -v` elimina el volumen y permite
+inicializar la base con la contraseña nueva; es una operación destructiva.
+
 ### 3. Frontend
 
 ```powershell

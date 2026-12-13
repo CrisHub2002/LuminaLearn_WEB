@@ -95,4 +95,7 @@ cd frontend
 npx ng serve --port 4200 --host 127.0.0.1
 ```
 
+Si aparece un error de autenticación SCRAM o `Connection refused` en `localhost:5434`, consulta la
+sección «Problemas frecuentes de conexión con PostgreSQL» de [`../../../../README.md`](../../../../README.md).
+
 Las capturas se guardaron en esta carpeta y se referencian en la presentación de la fase 2.0.
