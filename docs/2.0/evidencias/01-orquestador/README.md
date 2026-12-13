@@ -34,9 +34,11 @@ Ambos cambios se validaron con `openspec validate <cambio> --strict` antes de im
 26df4f4 merge: integrar sesión de práctica adaptativa en v2.0
 587f2da feat: agregar cola de repaso adaptativa priorizada
 9d35a54 merge: integrar cola de repaso adaptativa en v2.0
+85c6aae fix: retirar contraseña por defecto del datasource
+5d7dddb docs: archivar OpenSpec y cerrar evidencias de la v2.0
 ```
 
-Rama de integración: `v2.0`. Ramas de funcionalidad: `feature/2.0-practice-session` y `feature/2.0-adaptive-review`.
+Rama de integración: `v2.0`, publicada en `origin`. Ramas de funcionalidad: `feature/2.0-practice-session` y `feature/2.0-adaptive-review`. `main` y `deploy` de la v1 no se modificaron. El despliegue público de la v2 no se ejecutó por falta de una sesión autenticada de Netlify/Render; se documenta como pendiente en `docs/2.0/README.md`.
 
 ## Revisión del orquestador
 
