@@ -1,12 +1,15 @@
 # Evidencias de la aplicación
 
-Capturas reales de Lumina Learn 2.0 tomadas el **13 de diciembre de 2026** sobre la aplicación en
-ejecución, no sobre un mock:
+Capturas reales de Lumina Learn 2.0 tomadas el **13 y 14 de diciembre de 2026** sobre la aplicación
+en ejecución. La fuente de datos se indica por flujo para no atribuir a una base real lo que se
+verificó con fixtures:
 
-- Frontend Angular en `http://127.0.0.1:4200`.
-- Backend Spring Boot en `http://localhost:8080`.
-- PostgreSQL 17 local en `localhost:5434`, base `luminalearn`.
-- Flyway aplicó las migraciones 1, 2 y 3; la migración 3 agregó `session_id`.
+- **Flujos 1 a 3 (13 de diciembre):** frontend Angular en `http://127.0.0.1:4200`, backend Spring
+  Boot en `http://localhost:8080` y PostgreSQL 17 local; Flyway aplicó las migraciones 1, 2 y 3, y
+  la migración 3 agregó `session_id`.
+- **Flujo 4 (14 de diciembre):** frontend Angular en `http://127.0.0.1:4200` con una API local de
+  fixtures deterministas que reproduce el mismo contrato HTTP. El backend real no estaba disponible
+  en esa sesión; las capturas validan la interfaz del workspace, no una consulta a PostgreSQL.
 - Capturas tomadas con Playwright y Chrome Headless 159.
 
 ## Flujo 1: sesión de práctica adaptativa
@@ -52,7 +55,51 @@ ancho de documento medido fue **375 px**, igual al ancho de cliente, por lo que 
 desplazamiento horizontal. El coach espera cuatro etapas de **650 ms** y calcula el resultado con las
 mismas reglas del plan y del banco de ejercicios. No se llama a un modelo ni a un servicio externo.
 
-## Observaciones verificables
+## Flujo 4: workspace de negocio del rediseño 2.0
+
+El cambio OpenSpec `redesign-business-workspace` reemplaza la portada larga por un espacio de trabajo
+con barra lateral, barra superior y seis vistas. Las capturas se tomaron el **14 de diciembre de
+2026** con un viewport de escritorio de **1440 × 1000** y uno móvil de **390 × 844**. El alias activo
+fue `luna_42`, con **7 intentos** registrados.
+
+| Archivo | Momento observado |
+| --- | --- |
+| `workspace-01-hoy.png` | Vista Hoy: saludo contextual, ruta activa, tarjeta de inteligencia con cobertura y acciones principales. |
+| `workspace-02-hoy-prioridad.png` | Indicadores sincronizados con el alias activo y una única recomendación prioritaria: **Fracciones**, 33 % en 3 intentos. |
+| `workspace-03-ruta.png` | Vista Mi ruta: curso activo «Matemática esencial», avance 26 %, siguiente foco Fracciones y catálogo de cursos. |
+| `workspace-04-practica.png` | Hub de práctica: modos Guiada, Sesión de 5, Registro manual y Banco; el modo activo conserva su panel. |
+| `workspace-05-progreso.png` | Progreso: detalle por tema con precisión, tiempo medio, tendencia y errores frecuentes. |
+| `workspace-06-cola-repaso.png` | Cola de repaso priorizada en Progreso: Fracciones, Álgebra y Geometría, con acción «Iniciar sesión». |
+| `workspace-07-coach-cargando.png` | Coach en etapa 1 de 4: 25 %, progreso visible, pasos anunciados y esqueletos de carga. |
+| `workspace-08-coach-resultado.png` | Resultado determinista del coach: foco Fracciones, 33 %, evidencia, dos ejercicios y curso relacionado. |
+| `workspace-09-historial.png` | Historial del alias activo: 7 respuestas, filtros, edición y eliminación. |
+| `workspace-10-movil-hoy.png` | Móvil: las seis vistas caben en dos filas, el topbar se apila y el dashboard no desborda en horizontal. |
+| `workspace-11-movil-practica.png` | Móvil: hub de práctica apilado, tabs visibles y contenido a una columna. |
+
+Observaciones del flujo:
+
+- La barra superior mantiene **un solo alias activo**. Los indicadores de Hoy (7 prácticas, 57 % de
+  aciertos y 54.3 s de tiempo medio) coinciden con los 7 intentos que lee el coach; ya no existe la
+  vista agregada «Todos los alias».
+- Hoy concentra la acción principal y la recomendación prioritaria. El detalle por tema y la cola de
+  repaso se trasladaron a Progreso para que no compitan con el siguiente paso.
+- La práctica conserva los cuatro modos montados: al cambiar de modo no se recarga la página y cada
+  panel mantiene su estado interno.
+- El coach mostró **25 % al iniciar la primera etapa**, avanzó por las cuatro etapas de 650 ms y
+  terminó en **100 %**. Durante la simulación no se registraron entradas de red en
+  `performance.getEntriesByType('resource')`.
+- En móvil, el ancho del documento coincidió con el ancho de cliente (375 px) en las vistas
+  comprobadas, sin desplazamiento horizontal. La navegación principal muestra Hoy, Mi ruta, Coach IA,
+  Práctica, Progreso e Historial en dos filas.
+- La navegación por teclado se comprobó con Tab y Enter: el foco permaneció en el enlace de la vista
+  y el contenido oculto usa `display: none`, por lo que no entra en el orden de tabulación.
+- Se conservan las anclas existentes, incluida `.main-nav a[href="#ruta"]`, `#coach`, `#sesion` y el
+  componente `app-learning-analyzer`.
+
+## Observaciones verificables de los flujos 1 a 3
+
+Las siguientes observaciones corresponden a las capturas del 13 de diciembre; las del rediseño del
+workspace están en la sección anterior.
 
 - La primera tarjeta de la cola fue **Geometría / Prioridad alta**, con 3 intentos y 33 % de acierto en la carga inicial.
 - Al seleccionar la acción de esa tarjeta, la sesión abrió **Geometría** y conservó **`luna_42`** como alias activo.
@@ -63,18 +110,48 @@ mismas reglas del plan y del banco de ejercicios. No se llama a un modelo ni a u
 - La vista móvil se comprobó con un viewport estrecho; las capturas no muestran desbordamiento horizontal.
 - No se inventaron ni editaron capturas; todas corresponden a la app real.
 
+## Revisión QA y correcciones
+
+La primera revisión independiente detectó tres CTAs que apuntaban a vistas ocultas, enlaces profundos
+que cargaban siempre Hoy y contraste insuficiente en el texto secundario de la barra lateral. Se
+corrigieron antes de integrar:
+
+- «Registrar una práctica» del coach vacío y «Registrar mi primera práctica» de la cola vacía ahora
+  abren Práctica → Registro manual mediante eventos de los componentes hijos.
+- «Volver al plan» del resumen de sesión abre Progreso.
+- `#ruta`, `#coach`, `#sesion`, `#practica`, `#progreso` y `#respuestas` restauran su vista al cargar y
+  responden a `hashchange`; la navegación actualiza el hash sin recargar.
+- El contraste medido de `.nav-sub`, `.sidebar-note`, `.nav-section-label` y el subtítulo del perfil
+  pasó a **6.15:1** sobre el fondo base de la barra lateral y **5.32:1** en el peor punto del
+  gradiente radial; ambos superan 4.5:1.
+- Se eliminaron dos `computed` sin uso y se añadieron pruebas de los CTAs, los enlaces profundos y la
+  navegación por hash.
+
+Comprobaciones repetidas con Playwright: las tres acciones de retorno abren la vista esperada, las
+anclas profundas abren Ruta, Coach y Sesión, y una sesión completa de cinco intentos vuelve a Progreso
+desde «Volver al plan». Las capturas de esta carpeta son anteriores a estos ajustes y siguen
+representando la misma estructura visual; no se editaron.
+
+La segunda revisión QA independiente emitió **PASS**: 119/119 pruebas de frontend, 21/21 de backend,
+build correcto, validación OpenSpec estricta correcta, enlaces profundos operativos, CTAs de estados
+vacíos funcionales, 6.15:1 de contraste base (5.32:1 en el peor caso del gradiente) y análisis del
+coach sin recursos de red adicionales. Las observaciones restantes son de severidad baja: el
+presupuesto de estilos se elevó de forma deliberada para el CSS del workspace y las capturas
+conservan la estructura previa a los ajustes de contraste.
+
 ## Pruebas y build de la entrega
 
 ```text
 Backend:  mvn test ................................ 21/21, BUILD SUCCESS
-Frontend: npx ng test --watch=false ................ 114/114 SUCCESS
+Frontend: npx ng test --watch=false ................ 119/119 SUCCESS
 Frontend: npx ng build ............................. BUILD SUCCESS
-OpenSpec: openspec validate add-learning-journey --strict ... válido
+OpenSpec: openspec validate redesign-business-workspace --strict ... válido
 ```
 
 ## Limitaciones
 
-- La base de datos usada para la evidencia es un PostgreSQL 17 local instalado en el equipo, no el contenedor PostgreSQL 16 de `Docker/docker-compose.yml`. El esquema y las migraciones son los mismos.
+- La base de datos usada en los flujos 1 a 3 es un PostgreSQL 17 local instalado en el equipo, no el contenedor PostgreSQL 16 de `Docker/docker-compose.yml`. El esquema y las migraciones son los mismos.
+- Las capturas del flujo 4 se tomaron con una API local de fixtures deterministas, no contra PostgreSQL, porque el backend no estaba disponible en esa sesión. La interfaz y el contrato HTTP son los mismos; la integración está cubierta por las pruebas de frontend y backend.
 - El coach es una **simulación determinista**: la espera es visual y las recomendaciones se calculan con reglas locales. No hay IA, modelo, tokens ni llamadas a un proveedor externo.
 - La ruta activa se guarda en el navegador, no en el backend; no contiene datos personales y puede perderse al limpiar el almacenamiento.
 - El despliegue público de la v2.0 se realiza al final del proyecto; estas capturas son de la ejecución local.

@@ -14,9 +14,13 @@
     <div class="review-empty" role="status" data-testid="review-plan-empty">
       <strong>Tu cola de repaso está vacía.</strong>
       <p>Registra tu primera práctica para que la app pueda priorizar tus temas.</p>
-      <a class="button button-small review-empty-action" href="#practica">
+      <button
+        type="button"
+        class="button button-small review-empty-action"
+        (click)="registerPractice.emit()"
+      >
         Registrar mi primera práctica
-      </a>
+      </button>
     </div>
   } @else {
     <ol class="review-list">

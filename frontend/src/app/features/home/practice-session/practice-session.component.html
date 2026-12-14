@@ -191,7 +191,9 @@
 
           <div class="session-actions">
             <button type="button" class="button" (click)="restart()">Iniciar otra sesión</button>
-            <a class="button button-ghost" href="#progreso">Volver al plan</a>
+            <button type="button" class="button button-ghost" (click)="backToPlan.emit()">
+              Volver al plan
+            </button>
           </div>
         </div>
       } @else if (exercise(); as current) {

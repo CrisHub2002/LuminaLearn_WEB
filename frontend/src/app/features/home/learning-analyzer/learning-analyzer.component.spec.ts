@@ -42,6 +42,15 @@ describe('LearningAnalyzerComponent', () => {
     const button = fixture.nativeElement.querySelector('.coach-run') as HTMLButtonElement;
     expect(button.disabled).toBeTrue();
     expect(fixture.nativeElement.textContent).toContain('Simulación determinista · sin IA');
+
+    let requested = false;
+    component.registerPractice.subscribe(() => (requested = true));
+    const action = fixture.nativeElement.querySelector(
+      '[data-testid="coach-empty"] button',
+    ) as HTMLButtonElement;
+    expect(action.textContent).toContain('Registrar una práctica');
+    action.click();
+    expect(requested).toBeTrue();
   });
 
   it('muestra el estado listo con datos y sin iniciar la simulación', () => {

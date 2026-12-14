@@ -3,6 +3,10 @@
   margin-top: 1.1rem;
 }
 
+:host-context(.progress-dashboard-grid) {
+  margin-top: 0;
+}
+
 .review-plan {
   padding: 1.6rem;
   border: 1px solid var(--line);
@@ -53,12 +57,12 @@
   padding: 1.15rem;
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: #fffcf6;
+  background: var(--surface);
 }
 
 .review-item.is-featured {
   border-color: var(--accent);
-  background: linear-gradient(160deg, var(--accent-soft), #fffcf6 72%);
+  background: linear-gradient(160deg, var(--accent-soft), var(--surface) 72%);
   box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12);
 }
 
@@ -89,7 +93,7 @@
   height: 24px;
   border-radius: 50%;
   background: var(--accent);
-  color: #fffdf8;
+  color: #fff;
   font-size: 0.75rem;
   letter-spacing: 0;
 }
@@ -192,7 +196,7 @@
   padding: 1.1rem;
   border: 1px dashed var(--line);
   border-radius: 16px;
-  background: #fffcf6;
+  background: var(--surface);
   font-size: 0.86rem;
 }
 

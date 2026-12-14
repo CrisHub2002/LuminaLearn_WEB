@@ -69,6 +69,7 @@ export class PracticeSessionComponent implements OnInit, OnDestroy {
   readonly defaultAlias = input<string>('');
   readonly reviewTopics = input<string[]>([]);
   readonly saved = output<string>();
+  readonly backToPlan = output<void>();
 
   readonly sessionLength = SESSION_LENGTH;
   readonly form = this.formBuilder.nonNullable.group({

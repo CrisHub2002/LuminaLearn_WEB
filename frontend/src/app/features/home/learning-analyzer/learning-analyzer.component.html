@@ -56,7 +56,9 @@
               Registra o completa una práctica con este alias. En cuanto exista un intento, podrás
               ver un foco y ejercicios sugeridos.
             </p>
-            <a class="button button-small" href="#practica">Registrar una práctica</a>
+            <button type="button" class="button button-small" (click)="registerPractice.emit()">
+              Registrar una práctica
+            </button>
           </div>
         } @else if (scanState() === 'scanning') {
           <div class="coach-loading" role="status" data-testid="coach-loading">
