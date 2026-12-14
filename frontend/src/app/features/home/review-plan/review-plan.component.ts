@@ -15,6 +15,7 @@ import {
 export class ReviewPlanComponent {
   readonly plan = input.required<readonly ReviewPlanItem[]>();
   readonly practiceRequested = output<string>();
+  readonly registerPractice = output<void>();
 
   readonly visiblePlan = computed(() => this.plan().slice(0, REVIEW_PLAN_LIMIT));
 

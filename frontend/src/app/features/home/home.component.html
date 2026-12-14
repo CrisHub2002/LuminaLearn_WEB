@@ -1,998 +1,1267 @@
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-<header class="site-header">
-  <div class="container header-inner">
-    <a class="brand" href="#inicio" aria-label="Lumina Learn, volver al inicio">
+<div class="app-workspace">
+  <aside class="workspace-sidebar" aria-label="Barra de navegación del workspace">
+    <a class="brand" href="#hoy" (click)="openView('hoy', 'hoy', $event)" aria-label="Lumina Learn, ir a Hoy">
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
         <path d="M16 2.5l2.8 8.7 8.7 2.8-8.7 2.8L16 25.5l-2.8-8.7L4.5 14l8.7-2.8L16 2.5z" />
         <circle cx="25.5" cy="6.5" r="2.2" />
       </svg>
       <span>Lumina <strong>Learn</strong></span>
     </a>
+    <span class="workspace-badge">Workspace 2.0</span>
 
     <nav class="main-nav" aria-label="Navegación principal">
-      <a href="#ruta">Mi ruta</a>
-      <a href="#progreso">Progreso</a>
-      <a href="#coach">Coach</a>
-      <a href="#sesion">Sesión</a>
-      <a href="#banco">Banco</a>
-      <a href="#respuestas">Historial</a>
+      <a
+        href="#hoy"
+        [class.is-active]="activeView() === 'hoy'"
+        [attr.aria-current]="activeView() === 'hoy' ? 'page' : null"
+        (click)="openView('hoy', 'hoy', $event)"
+      >
+        <svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M3 9.5L10 3l7 6.5V17H3z" />
+          <path d="M8 17v-5h4v5" />
+        </svg>
+        <span>Hoy</span>
+      </a>
+      <a
+        href="#ruta"
+        [class.is-active]="activeView() === 'ruta'"
+        [attr.aria-current]="activeView() === 'ruta' ? 'page' : null"
+        (click)="openView('ruta', 'ruta', $event)"
+      >
+        <svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M4 16c2.5-1 3.5-4 4-7s2-4 5-4 2.5 2 3 3" />
+          <circle cx="4" cy="16" r="1.5" />
+          <circle cx="17" cy="8" r="1.5" />
+        </svg>
+        <span>Mi ruta</span>
+      </a>
+      <a
+        href="#coach"
+        [class.is-active]="activeView() === 'coach'"
+        [attr.aria-current]="activeView() === 'coach' ? 'page' : null"
+        (click)="openView('coach', 'vista-coach', $event)"
+      >
+        <svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M10 2.5l1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5z" />
+          <circle cx="16" cy="4" r="1.2" />
+        </svg>
+        <span>Coach IA</span>
+      </a>
+
+      <div class="nav-section">
+        <span class="nav-section-label">Aprender</span>
+        <a
+          href="#practica-hub"
+          [class.is-active]="activeView() === 'practica'"
+          [attr.aria-current]="activeView() === 'practica' ? 'page' : null"
+          (click)="openPractice('guiada', $event)"
+        >
+          <svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 4.5h12v11H4z" />
+            <path d="M7 8h6M7 11h4" />
+          </svg>
+          <span>Práctica</span>
+        </a>
+        <a href="#practica-guiada" class="nav-sub" (click)="openPractice('guiada', $event)">Guiada</a>
+        <a href="#sesion" class="nav-sub" (click)="openPractice('sesion', $event)">Sesión de 5</a>
+        <a href="#banco" class="nav-sub" (click)="openPractice('banco', $event)">Banco</a>
+      </div>
+
+      <a
+        href="#progreso"
+        [class.is-active]="activeView() === 'progreso'"
+        [attr.aria-current]="activeView() === 'progreso' ? 'page' : null"
+        (click)="openView('progreso', 'progreso', $event)"
+      >
+        <svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M3 16V9M10 16V4M17 16v-5" />
+          <path d="M2 17h16" />
+        </svg>
+        <span>Progreso</span>
+      </a>
+      <a
+        href="#respuestas"
+        [class.is-active]="activeView() === 'historial'"
+        [attr.aria-current]="activeView() === 'historial' ? 'page' : null"
+        (click)="openView('historial', 'respuestas', $event)"
+      >
+        <svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M3 5h14M3 10h14M3 15h9" />
+        </svg>
+        <span>Historial</span>
+      </a>
     </nav>
 
-    <a class="button button-small header-cta" href="#practica">Nueva práctica</a>
-  </div>
-</header>
-
-<main id="contenido">
-  <section id="inicio" class="hero">
-    <div class="container hero-grid">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-dot"></span> Ruta, práctica y señales claras</p>
-        <h1>Aprende de cada intento, <em>no solo del resultado.</em></h1>
-        <p class="hero-lead">
-          Elige un curso, registra tus ejercicios y observa qué asignatura necesita tu atención.
-          El coach convierte tus respuestas en un siguiente paso concreto. Sin cuentas y sin datos
-          personales.
-        </p>
-        <div class="hero-actions">
-          <a class="button" href="#ruta">Elegir mi ruta</a>
-          <a class="button button-ghost" href="#coach">Analizar mi práctica</a>
+    <div class="sidebar-footer">
+      <div class="sidebar-profile">
+        <span class="avatar" aria-hidden="true">{{ (practiceAlias() || 'L').charAt(0).toUpperCase() }}</span>
+        <div>
+          <strong>{{ practiceAlias() || 'Sin alias activo' }}</strong>
+          <span>Datos locales · sin cuenta</span>
         </div>
-        <ul class="hero-points">
-          <li>
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
-            Cursos con asignaturas ya creadas
-          </li>
-          <li>
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
-            Coach simulado con reglas, no IA
-          </li>
-        </ul>
       </div>
-
-      <div class="hero-visual" aria-label="Resumen visual de tu progreso">
-        <div class="visual-card">
-          <div class="visual-top">
-            <span class="visual-label">Precisión actual</span>
-            <span class="visual-live"><span class="live-dot"></span> en vivo</span>
-          </div>
-
-          <div class="ring-wrap">
-            <svg class="accuracy-ring" viewBox="0 0 120 120" aria-hidden="true">
-              <circle class="ring-track" cx="60" cy="60" r="52" pathLength="100" />
-              <circle
-                class="ring-value"
-                cx="60"
-                cy="60"
-                r="52"
-                pathLength="100"
-                [attr.stroke-dasharray]="successRate() + ' 100'"
-              />
-            </svg>
-            <div class="ring-center">
-              <strong>{{ successRate() }}</strong>
-              <span>%</span>
-              <small>aciertos</small>
-            </div>
-          </div>
-
-          <div class="visual-stats">
-            <div>
-              <strong>{{ total() }}</strong>
-              <span>prácticas</span>
-            </div>
-            <div class="visual-divider"></div>
-            <div>
-              <strong>{{ averageTime() }} s</strong>
-              <span>tiempo medio</span>
-            </div>
-          </div>
-        </div>
-
-        <a class="visual-route" href="#ruta" [class.is-empty]="!activeCourse()">
-          <span class="visual-route-kicker">Mi ruta</span>
-          <strong>{{ activeCourse()?.name || 'Elige un curso' }}</strong>
-          <span>
-            {{ activeCourse() ? 'Ver progreso por asignatura' : '4 rutas disponibles' }}
-            <span aria-hidden="true">→</span>
-          </span>
-        </a>
-
-        <div class="visual-chip chip-one">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14" /></svg>
-          Un error es una pista
-        </div>
-        <div class="visual-chip chip-two">Coach listo</div>
-      </div>
+      <button type="button" class="button sidebar-cta" (click)="openPractice('manual')">
+        Nueva práctica
+      </button>
+      <p class="sidebar-note">Práctica con alias. Sin datos personales.</p>
     </div>
-  </section>
+  </aside>
 
-  @if (error()) {
-    <div class="container">
-      <div class="alert alert-error" role="alert">
-        <div class="alert-copy">
-          <strong>Algo no salió como esperábamos.</strong>
-          <p>{{ error() }}</p>
+  <div class="workspace-main">
+    <header class="workspace-topbar">
+      <div class="workspace-breadcrumb" aria-label="Ubicación actual">
+        <span>Lumina Learn</span>
+        <span aria-hidden="true">/</span>
+        <strong>{{ activeViewLabel() }}</strong>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="alias-filter topbar-alias">
+          <span>Alias activo</span>
+          <select
+            [value]="selectedAlias()"
+            [disabled]="aliases().length === 0"
+            (change)="onAliasChange($event)"
+          >
+            @if (aliases().length === 0) {
+              <option value="">Sin alias</option>
+            }
+            @for (alias of aliases(); track alias) {
+              <option [value]="alias" [selected]="selectedAlias() === alias">{{ alias }}</option>
+            }
+          </select>
+        </label>
+        <span class="topbar-status"><span class="live-dot"></span> Datos locales</span>
+        <button type="button" class="button button-small topbar-cta" (click)="openPractice('manual')">
+          Nueva práctica
+        </button>
+      </div>
+    </header>
+
+    <main id="contenido" class="workspace-content">
+      @if (error()) {
+        <div class="alert alert-error" role="alert">
+          <div class="alert-copy">
+            <strong>Algo no salió como esperábamos.</strong>
+            <p>{{ error() }}</p>
+          </div>
+          <div class="alert-actions">
+            <button type="button" class="alert-retry" (click)="loadResponses()">Reintentar</button>
+            <button
+              type="button"
+              class="alert-close"
+              aria-label="Cerrar aviso de error"
+              (click)="dismissError()"
+            >
+              &times;
+            </button>
+          </div>
         </div>
-        <div class="alert-actions">
-          <button type="button" class="alert-retry" (click)="loadResponses()">Reintentar</button>
+      }
+
+      @if (notice()) {
+        <div class="alert alert-success" role="status">
+          <div class="alert-copy">
+            <strong>Todo en orden.</strong>
+            <p>{{ notice() }}</p>
+          </div>
           <button
             type="button"
             class="alert-close"
-            aria-label="Cerrar aviso de error"
-            (click)="dismissError()"
+            aria-label="Cerrar aviso"
+            (click)="dismissNotice()"
           >
             &times;
           </button>
         </div>
-      </div>
-    </div>
-  }
+      }
 
-  @if (notice()) {
-    <div class="container">
-      <div class="alert alert-success" role="status">
-        <div class="alert-copy">
-          <strong>Todo en orden.</strong>
-          <p>{{ notice() }}</p>
-        </div>
-        <button
-          type="button"
-          class="alert-close"
-          aria-label="Cerrar aviso"
-          (click)="dismissNotice()"
-        >
-          &times;
-        </button>
-      </div>
-    </div>
-  }
-
-  <section class="principles" aria-label="Cómo funciona Lumina Learn">
-    <div class="container principles-grid">
-      <article class="principle">
-        <span class="principle-number">01</span>
-        <h2>Registra</h2>
-        <p>Guarda el enunciado, tu respuesta y el tiempo que te tomó resolverlo.</p>
-      </article>
-      <article class="principle">
-        <span class="principle-number">02</span>
-        <h2>Detecta</h2>
-        <p>Nombra el error frecuente y el tema que ya dominas para reconocer patrones.</p>
-      </article>
-      <article class="principle">
-        <span class="principle-number">03</span>
-        <h2>Progresa</h2>
-        <p>Revisa tus tres indicadores y vuelve a practicar con más información.</p>
-      </article>
-    </div>
-  </section>
-
-  <app-learning-path
-    [responses]="journeyResponses()"
-    [activeCourseId]="activeCourseId()"
-    [practiceAlias]="practiceAlias()"
-    (courseAssigned)="assignCourse($event)"
-    (practiceRequested)="onCoursePractice($event)"
-  />
-
-  <section id="progreso" class="section progress-section">
-    <div class="container">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Tu panorama</p>
-          <h2>Tres señales, una historia</h2>
-        </div>
-        <p class="section-intro">
-          Los indicadores se calculan con las respuestas registradas. La app también detecta tu
-          tema más débil y te propone el siguiente paso.
-        </p>
-      </div>
-
-      <div class="stats-grid">
-        <article class="stat-card stat-card-dark" data-testid="stat-total">
-          <span class="stat-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
-          </span>
-          <p class="stat-label">Total de prácticas</p>
-          <p class="stat-value">
-            @if (loading()) {
-              <span class="stat-loading">—</span>
-            } @else {
-              {{ total() }}
-            }
-          </p>
-          <p class="stat-hint">Cada respuesta registrada cuenta una vez.</p>
-        </article>
-
-        <article class="stat-card" data-testid="stat-success">
-          <span class="stat-icon stat-icon-mint" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="8" />
-              <circle cx="12" cy="12" r="3.5" />
-            </svg>
-          </span>
-          <p class="stat-label">Porcentaje de aciertos</p>
-          <p class="stat-value">
-            @if (loading()) {
-              <span class="stat-loading">—</span>
-            } @else {
-              {{ successRate() }}<span class="stat-unit">%</span>
-            }
-          </p>
-          <p class="stat-hint">{{ correctTotal() }} de {{ total() }} respuestas correctas.</p>
-        </article>
-
-        <article class="stat-card" data-testid="stat-average">
-          <span class="stat-icon stat-icon-amber" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="8" />
-              <path d="M12 7.5V12l3 2" />
-            </svg>
-          </span>
-          <p class="stat-label">Tiempo medio</p>
-          <p class="stat-value">
-            @if (loading()) {
-              <span class="stat-loading">—</span>
-            } @else {
-              {{ averageTime() }}<span class="stat-unit">s</span>
-            }
-          </p>
-          <p class="stat-hint">Suma de tiempos dividida entre el total.</p>
-        </article>
-      </div>
-
-      <div class="weekly-grid" data-testid="weekly-panel">
-        <article class="weekly-chart-card">
-          <div class="weekly-head">
-            <div>
-              <p class="eyebrow">Ritmo semanal</p>
-              <h3>Tu semana, en movimiento</h3>
+      <!-- HOY -->
+      <div
+        class="workspace-view"
+        [class.is-hidden]="activeView() !== 'hoy'"
+        [attr.aria-hidden]="activeView() !== 'hoy' ? 'true' : null"
+      >
+        <section id="hoy" class="view-section dashboard-section">
+          <div class="dashboard-hero">
+            <div class="dashboard-copy">
+              <p class="eyebrow">Centro de mando</p>
+              <h1>
+                Hola, <em>{{ practiceAlias() || 'aprendiz' }}</em>.<br />
+                Tu siguiente paso ya está listo.
+              </h1>
+              <p class="hero-lead">
+                Un solo lugar para elegir tu ruta, practicar con intención y entender qué hacer
+                después. El análisis es local, determinista y transparente.
+              </p>
+              <div class="hero-actions">
+                <button type="button" class="button" (click)="openPractice('sesion')">
+                  Empezar sesión de 5
+                </button>
+                <button type="button" class="button button-ghost" (click)="openPractice('manual')">
+                  Registrar una práctica
+                </button>
+              </div>
+              <ul class="hero-points">
+                <li>
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
+                  @if (activeCourse(); as course) {
+                    Ruta activa: {{ course.name }}
+                  } @else {
+                    4 rutas creadas para empezar
+                  }
+                </li>
+                <li>
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
+                  {{ journeyResponses().length }} intentos de {{ practiceAlias() || 'tu alias' }} listos
+                </li>
+              </ul>
             </div>
-            <span class="weekly-range">Últimos 7 días</span>
-          </div>
 
-          @if (loading()) {
-            <div class="weekly-skeleton" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-            </div>
-          } @else {
-            <div
-              class="weekly-chart"
-              role="img"
-              [attr.aria-label]="
-                'Actividad de los últimos siete días: ' +
-                weeklySnapshot().attempts +
-                ' prácticas, ' +
-                weeklySnapshot().correct +
-                ' correctas'
-              "
-            >
-              @for (day of weeklySnapshot().days; track day.dateKey) {
-                <div class="weekly-day" [class.is-today]="day.isToday">
-                  <span class="weekly-value">{{ day.attempts }}</span>
-                  <div class="weekly-track">
-                    <span class="weekly-fill" [style.height.%]="weeklyBarHeight(day)">
-                      <span class="weekly-fill-correct" [style.height.%]="correctShare(day)"></span>
-                    </span>
-                  </div>
-                  <span class="weekly-day-label">
-                    {{ day.label }}
-                    <small>{{ day.dayNumber }}</small>
-                  </span>
-                </div>
-              }
-            </div>
-            <div class="weekly-legend">
-              <span><i class="legend-dot legend-correct"></i> Aciertos</span>
-              <span><i class="legend-dot legend-review"></i> Por repasar</span>
-              <span>{{ duration(weeklySnapshot().totalSeconds) }} de práctica</span>
-            </div>
-          }
-        </article>
-
-        <div class="weekly-side">
-          <article class="weekly-stat">
-            <p>Racha actual</p>
-            <strong>{{ weeklySnapshot().streak }} <span>días</span></strong>
-            <small>
-              {{ weeklySnapshot().activeDays }} de 7 días con actividad.
-            </small>
-          </article>
-
-          <article class="weekly-stat">
-            <div class="weekly-stat-head">
-              <p>Meta semanal</p>
-              <strong>{{ weeklySnapshot().goalProgress }}%</strong>
-            </div>
-            <div class="goal-bar" aria-hidden="true">
-              <span [style.width.%]="weeklySnapshot().goalProgress"></span>
-            </div>
-            <small>
-              @if (weeklySnapshot().goalRemaining === 0) {
-                Meta de {{ weeklyGoal }} prácticas cumplida. Mantén el ritmo.
-              } @else {
-                {{ weeklySnapshot().attempts }} de {{ weeklyGoal }} prácticas. Te faltan
-                {{ weeklySnapshot().goalRemaining }}.
-              }
-            </small>
-          </article>
-
-          <article class="weekly-stat">
-            <p>Vs. semana anterior</p>
-            @if (weeklySnapshot().accuracyDelta === null) {
-              <strong class="weekly-neutral">Sin base</strong>
-              <small>Registra otra semana para comparar tu precisión.</small>
-            } @else {
-              <strong
-                class="weekly-delta"
-                [class.is-up]="(weeklySnapshot().accuracyDelta ?? 0) > 0"
-                [class.is-down]="(weeklySnapshot().accuracyDelta ?? 0) < 0"
-              >
-                {{ (weeklySnapshot().accuracyDelta ?? 0) > 0 ? '+' : '' }}{{ weeklySnapshot().accuracyDelta }} pts
+            <aside class="intelligence-card" aria-label="Estado del análisis Lumina Intelligence">
+              <div class="intelligence-head">
+                <span class="intelligence-pill"><span class="live-dot"></span> Lumina Intelligence</span>
+                <span class="intelligence-rule">Reglas · sin IA</span>
+              </div>
+              <div class="intelligence-orb" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+                <i></i>
+              </div>
+              <strong>
+                {{ hasJourneyData() ? 'Señales listas para analizar' : 'Esperando tu primera señal' }}
               </strong>
-              <small>
-                {{ weeklySnapshot().attemptsDelta >= 0 ? '+' : '' }}{{ weeklySnapshot().attemptsDelta }}
-                prácticas frente a la semana anterior.
-              </small>
-            }
-          </article>
-        </div>
-      </div>
-
-      <div class="coach-grid">
-        <article
-          class="plan-card"
-          data-testid="plan-card"
-          [attr.data-tone]="recommendation().tone"
-          aria-live="polite"
-        >
-          <div class="plan-top">
-            <p class="eyebrow">Plan de hoy</p>
-            @if (!loading()) {
-              <span class="plan-tone">{{ toneLabel(recommendation().tone) }}</span>
-            }
-          </div>
-
-          @if (loading()) {
-            <div class="plan-loading" aria-hidden="true">
-              <span></span>
-              <span></span>
-              <span></span>
-            </div>
-          } @else {
-            <h3>{{ recommendation().headline }}</h3>
-            <p class="plan-reason">{{ recommendation().reason }}</p>
-
-            @if (recommendation().topic) {
-              <dl class="plan-meta">
-                <div>
-                  <dt>Tema foco</dt>
-                  <dd>{{ recommendation().topic }}</dd>
-                </div>
-                <div>
-                  <dt>Error repetido</dt>
-                  <dd>{{ recommendation().error || 'Aún sin registrar' }}</dd>
-                </div>
-              </dl>
-            }
-
-            <p class="plan-action">{{ recommendation().action }}</p>
-            <p class="plan-target">{{ recommendation().target }}</p>
-
-            <div class="plan-actions">
-              <a class="button plan-primary" href="#practica-guiada">Practicar ahora</a>
-              <a class="button plan-secondary" href="#sesion">Sesión de 5</a>
-              <a class="button button-ghost plan-secondary" href="#practica">Registrar manual</a>
-            </div>
-
-            @if (!hasDemoData()) {
+              <p>
+                {{
+                  hasJourneyData()
+                    ? 'El motor ya tiene intentos suficientes para construir un foco, evidencia y ejercicios.'
+                    : 'Registra o completa una práctica con este alias para activar el análisis.'
+                }}
+              </p>
+              <div
+                class="intelligence-meter"
+                role="progressbar"
+                aria-label="Cobertura de datos para el análisis"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [attr.aria-valuenow]="analysisReadiness()"
+              >
+                <span [style.width.%]="analysisReadiness()"></span>
+              </div>
+              <div class="intelligence-meta">
+                <span>{{ journeyResponses().length }} intentos</span>
+                <span>4 etapas</span>
+                <span>{{ analysisReadiness() }}% cobertura</span>
+              </div>
               <button
                 type="button"
-                class="demo-button"
-                [disabled]="seeding()"
-                (click)="seedDemo()"
+                class="button button-small intelligence-cta"
+                [disabled]="!hasJourneyData()"
+                (click)="openCoachAnalysis()"
               >
-                {{ seeding() ? 'Cargando ejemplo…' : 'Cargar demo (21 prácticas)' }}
+                Ejecutar análisis
+              </button>
+            </aside>
+          </div>
+
+          <div class="kpi-grid">
+            <article class="stat-card stat-card-dark" data-testid="stat-total">
+              <span class="stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+              </span>
+              <p class="stat-label">Total de prácticas</p>
+              <p class="stat-value">
+                @if (loading()) {
+                  <span class="stat-loading">—</span>
+                } @else {
+                  {{ total() }}
+                }
+              </p>
+              <p class="stat-hint">Cada respuesta registrada cuenta una vez.</p>
+            </article>
+
+            <article class="stat-card" data-testid="stat-success">
+              <span class="stat-icon stat-icon-mint" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="8" />
+                  <circle cx="12" cy="12" r="3.5" />
+                </svg>
+              </span>
+              <p class="stat-label">Porcentaje de aciertos</p>
+              <p class="stat-value">
+                @if (loading()) {
+                  <span class="stat-loading">—</span>
+                } @else {
+                  {{ successRate() }}<span class="stat-unit">%</span>
+                }
+              </p>
+              <p class="stat-hint">{{ correctTotal() }} de {{ total() }} respuestas correctas.</p>
+            </article>
+
+            <article class="stat-card" data-testid="stat-average">
+              <span class="stat-icon stat-icon-amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="8" />
+                  <path d="M12 7.5V12l3 2" />
+                </svg>
+              </span>
+              <p class="stat-label">Tiempo medio</p>
+              <p class="stat-value">
+                @if (loading()) {
+                  <span class="stat-loading">—</span>
+                } @else {
+                  {{ averageTime() }}<span class="stat-unit">s</span>
+                }
+              </p>
+              <p class="stat-hint">Suma de tiempos dividida entre el total.</p>
+            </article>
+
+            <article class="stat-card kpi-streak">
+              <span class="stat-icon stat-icon-violet" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 3c1.8 3.1 4.8 5.1 4.8 9A4.8 4.8 0 0 1 12 16.8 4.8 4.8 0 0 1 7.2 12c0-1.9.9-3.4 2-4.8.4 2.2 1.2 3.2 2.8 4.1C11.7 8.9 11.7 5.8 12 3z" />
+                  <path d="M9 18.5c1.8 1.4 4.2 1.4 6 0" />
+                </svg>
+              </span>
+              <p class="stat-label">Racha actual</p>
+              <p class="stat-value">
+                @if (loading()) {
+                  <span class="stat-loading">—</span>
+                } @else {
+                  {{ weeklySnapshot().streak }}<span class="stat-unit">días</span>
+                }
+              </p>
+              <p class="stat-hint">{{ weeklySnapshot().activeDays }} de 7 días con actividad.</p>
+            </article>
+          </div>
+
+          <div class="dashboard-main-grid">
+            <article
+              class="plan-card"
+              data-testid="plan-card"
+              [attr.data-tone]="recommendation().tone"
+              aria-live="polite"
+            >
+              <div class="plan-top">
+                <div class="plan-heading">
+                  <p class="eyebrow">Recomendación prioritaria</p>
+                  <span class="plan-engine">Motor determinista</span>
+                </div>
+                @if (!loading()) {
+                  <span class="plan-tone">{{ toneLabel(recommendation().tone) }}</span>
+                }
+              </div>
+
+              @if (loading()) {
+                <div class="plan-loading" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+              } @else {
+                <h3>{{ recommendation().headline }}</h3>
+                <p class="plan-reason">{{ recommendation().reason }}</p>
+
+                @if (recommendation().topic) {
+                  <dl class="plan-meta">
+                    <div>
+                      <dt>Tema foco</dt>
+                      <dd>{{ recommendation().topic }}</dd>
+                    </div>
+                    <div>
+                      <dt>Error repetido</dt>
+                      <dd>{{ recommendation().error || 'Aún sin registrar' }}</dd>
+                    </div>
+                  </dl>
+                }
+
+                <p class="plan-action">{{ recommendation().action }}</p>
+                <p class="plan-target">{{ recommendation().target }}</p>
+
+                <div class="plan-actions">
+                  <a class="button plan-primary" href="#practica-guiada" (click)="openPractice('guiada', $event)">
+                    Practicar ahora
+                  </a>
+                  <a class="button plan-secondary" href="#sesion" (click)="openPractice('sesion', $event)">
+                    Sesión de 5
+                  </a>
+                  <a class="button button-ghost plan-secondary" href="#practica" (click)="openPractice('manual', $event)">
+                    Registrar manual
+                  </a>
+                </div>
+
+                <div class="plan-footer">
+                  @if (hasJourneyData()) {
+                    <button type="button" class="plan-coach-link" (click)="openCoachAnalysis()">
+                      Ver análisis completo <span aria-hidden="true">→</span>
+                    </button>
+                  }
+                  @if (!hasDemoData()) {
+                    <button
+                      type="button"
+                      class="demo-button"
+                      [disabled]="seeding()"
+                      (click)="seedDemo()"
+                    >
+                      {{ seeding() ? 'Cargando ejemplo…' : 'Cargar demo (21 prácticas)' }}
+                    </button>
+                  }
+                </div>
+              }
+            </article>
+
+            <article class="route-snapshot" [class.is-empty]="!activeCourse()">
+              <div class="route-snapshot-head">
+                <div>
+                  <p class="eyebrow">Mi ruta</p>
+                  <h3>{{ activeCourse()?.name || 'Elige tu ruta' }}</h3>
+                </div>
+                @if (activeCourseProgress(); as progress) {
+                  <span class="route-status" [attr.data-status]="progress.status">
+                    {{ progress.status === 'sin-iniciar' ? 'Sin iniciar' : progress.status === 'completado' ? 'Completada' : 'En curso' }}
+                  </span>
+                }
+              </div>
+
+              @if (activeCourseProgress(); as progress) {
+                <p class="route-snapshot-copy">{{ progress.course.tagline }}</p>
+                <div class="snapshot-progress">
+                  <div class="snapshot-progress-head">
+                    <span>Avance de ruta</span>
+                    <strong>{{ progress.completion }}%</strong>
+                  </div>
+                  <div
+                    class="route-progress-track"
+                    role="progressbar"
+                    aria-label="Avance de la ruta activa"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    [attr.aria-valuenow]="progress.completion"
+                  >
+                    <span [style.width.%]="progress.completion"></span>
+                  </div>
+                  <div class="route-progress-meta">
+                    <span>{{ progress.attempts }} intentos</span>
+                    <span>{{ progress.successRate }}% de aciertos</span>
+                  </div>
+                </div>
+                @if (progress.nextSubject; as next) {
+                  <div class="snapshot-next">
+                    <span>Siguiente foco</span>
+                    <strong>{{ next.subject.name }}</strong>
+                    <button type="button" class="text-button" (click)="onCoursePractice(next.subject.topic)">
+                      Practicar
+                    </button>
+                  </div>
+                }
+              } @else {
+                <p class="route-snapshot-copy">
+                  Cuatro cursos con asignaturas ya creadas. Elige uno y la app calculará tu avance
+                  con el alias activo.
+                </p>
+                <button type="button" class="button button-small" (click)="openView('ruta', 'ruta')">
+                  Ver cursos
+                </button>
+              }
+
+              <button type="button" class="text-button route-snapshot-link" (click)="openView('ruta', 'ruta')">
+                Ver ruta completa <span aria-hidden="true">→</span>
+              </button>
+            </article>
+          </div>
+
+          <div class="weekly-grid" data-testid="weekly-panel">
+            <article class="weekly-chart-card">
+              <div class="weekly-head">
+                <div>
+                  <p class="eyebrow">Ritmo semanal</p>
+                  <h3>Tu semana, en movimiento</h3>
+                </div>
+                <span class="weekly-range">Últimos 7 días</span>
+              </div>
+
+              @if (loading()) {
+                <div class="weekly-skeleton" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+              } @else {
+                <div
+                  class="weekly-chart"
+                  role="img"
+                  [attr.aria-label]="
+                    'Actividad de los últimos siete días: ' +
+                    weeklySnapshot().attempts +
+                    ' prácticas, ' +
+                    weeklySnapshot().correct +
+                    ' correctas'
+                  "
+                >
+                  @for (day of weeklySnapshot().days; track day.dateKey) {
+                    <div class="weekly-day" [class.is-today]="day.isToday">
+                      <span class="weekly-value">{{ day.attempts }}</span>
+                      <div class="weekly-track">
+                        <span class="weekly-fill" [style.height.%]="weeklyBarHeight(day)">
+                          <span class="weekly-fill-correct" [style.height.%]="correctShare(day)"></span>
+                        </span>
+                      </div>
+                      <span class="weekly-day-label">
+                        {{ day.label }}
+                        <small>{{ day.dayNumber }}</small>
+                      </span>
+                    </div>
+                  }
+                </div>
+                <div class="weekly-legend">
+                  <span><i class="legend-dot legend-correct"></i> Aciertos</span>
+                  <span><i class="legend-dot legend-review"></i> Por repasar</span>
+                  <span>{{ duration(weeklySnapshot().totalSeconds) }} de práctica</span>
+                </div>
+              }
+            </article>
+
+            <div class="weekly-side">
+              <article class="weekly-stat">
+                <p>Aciertos de la semana</p>
+                <strong>{{ weeklySnapshot().accuracy }} <span>%</span></strong>
+                <small>
+                  {{ weeklySnapshot().correct }} de {{ weeklySnapshot().attempts }} intentos.
+                </small>
+              </article>
+
+              <article class="weekly-stat">
+                <div class="weekly-stat-head">
+                  <p>Meta semanal</p>
+                  <strong>{{ weeklySnapshot().goalProgress }}%</strong>
+                </div>
+                <div class="goal-bar" aria-hidden="true">
+                  <span [style.width.%]="weeklySnapshot().goalProgress"></span>
+                </div>
+                <small>
+                  @if (weeklySnapshot().goalRemaining === 0) {
+                    Meta de {{ weeklyGoal }} prácticas cumplida. Mantén el ritmo.
+                  } @else {
+                    {{ weeklySnapshot().attempts }} de {{ weeklyGoal }} prácticas. Te faltan
+                    {{ weeklySnapshot().goalRemaining }}.
+                  }
+                </small>
+              </article>
+
+              <article class="weekly-stat">
+                <p>Vs. semana anterior</p>
+                @if (weeklySnapshot().accuracyDelta === null) {
+                  <strong class="weekly-neutral">Sin base</strong>
+                  <small>Registra otra semana para comparar tu precisión.</small>
+                } @else {
+                  <strong
+                    class="weekly-delta"
+                    [class.is-up]="(weeklySnapshot().accuracyDelta ?? 0) > 0"
+                    [class.is-down]="(weeklySnapshot().accuracyDelta ?? 0) < 0"
+                  >
+                    {{ (weeklySnapshot().accuracyDelta ?? 0) > 0 ? '+' : '' }}{{ weeklySnapshot().accuracyDelta }} pts
+                  </strong>
+                  <small>
+                    {{ weeklySnapshot().attemptsDelta >= 0 ? '+' : '' }}{{ weeklySnapshot().attemptsDelta }}
+                    prácticas frente a la semana anterior.
+                  </small>
+                }
+              </article>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RUTA -->
+      <div
+        class="workspace-view"
+        [class.is-hidden]="activeView() !== 'ruta'"
+        [attr.aria-hidden]="activeView() !== 'ruta' ? 'true' : null"
+      >
+        <app-learning-path
+          [responses]="journeyResponses()"
+          [activeCourseId]="activeCourseId()"
+          [practiceAlias]="practiceAlias()"
+          (courseAssigned)="assignCourse($event)"
+          (practiceRequested)="onCoursePractice($event)"
+        />
+      </div>
+
+      <!-- COACH -->
+      <div
+        id="vista-coach"
+        class="workspace-view coach-workspace"
+        [class.is-hidden]="activeView() !== 'coach'"
+        [attr.aria-hidden]="activeView() !== 'coach' ? 'true' : null"
+      >
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">Lumina Intelligence</p>
+            <h2>Análisis de práctica</h2>
+            <p>
+              Una lectura guiada de tus intentos: foco, evidencia, ejercicios y un siguiente paso
+              concreto. La simulación no envía datos fuera de tu navegador.
+            </p>
+          </div>
+          <span class="view-status"><span class="live-dot"></span> Reglas locales · sin IA</span>
+        </div>
+        <app-learning-analyzer
+          [responses]="journeyResponses()"
+          [activeCourse]="activeCourse()"
+          [alias]="practiceAlias()"
+          (startSession)="onCoachSession($event)"
+          (assignCourse)="assignCourse($event)"
+          (registerPractice)="openPractice('manual')"
+        />
+      </div>
+
+      <!-- PRÁCTICA -->
+      <div
+        class="workspace-view practice-workspace"
+        [class.is-hidden]="activeView() !== 'practica'"
+        [attr.aria-hidden]="activeView() !== 'practica' ? 'true' : null"
+      >
+        <section id="practica-hub" class="view-section practice-hub">
+          <div class="view-heading">
+            <div>
+              <p class="eyebrow">Hub de práctica</p>
+              <h2>Elige cómo quieres aprender hoy</h2>
+              <p>
+                Un reto guiado, una sesión de cinco, un registro manual o un ejercicio del banco.
+                Todos los modos comparten el mismo alias y actualizan tus indicadores.
+              </p>
+            </div>
+            <span class="view-status"><span class="live-dot"></span> Aliases, no cuentas</span>
+          </div>
+
+          <div class="practice-mode-tabs" role="tablist" aria-label="Modos de práctica">
+            @for (mode of practiceModes; track mode.id) {
+              <button
+                type="button"
+                role="tab"
+                [id]="'practice-tab-' + mode.id"
+                [class.is-active]="practiceMode() === mode.id"
+                [attr.aria-selected]="practiceMode() === mode.id"
+                (click)="setPracticeMode(mode.id)"
+              >
+                <strong>{{ mode.label }}</strong>
+                <small>{{ mode.hint }}</small>
               </button>
             }
-          }
-        </article>
+          </div>
 
-        <article class="topics-panel" data-testid="topics-panel">
-          <div class="topics-head">
-            <div>
-              <p class="eyebrow">Por tema</p>
-              <h3>Progreso por tema</h3>
+          <div class="practice-panels">
+            <div
+              class="practice-mode-panel"
+              role="tabpanel"
+              aria-labelledby="practice-tab-guiada"
+              [class.is-hidden]="practiceMode() !== 'guiada'"
+            >
+              @if (initialLoadComplete()) {
+                <app-practice-coach
+                  [recommendedTopic]="recommendation().topic"
+                  [masteryLevel]="recommendation().mastery"
+                  [defaultAlias]="practiceAlias()"
+                  (saved)="onPracticeSaved($event)"
+                />
+              }
             </div>
+
+            <div
+              class="practice-mode-panel"
+              role="tabpanel"
+              aria-labelledby="practice-tab-sesion"
+              [class.is-hidden]="practiceMode() !== 'sesion'"
+            >
+              @if (initialLoadComplete()) {
+                <app-practice-session
+                  [recommendedTopic]="recommendation().topic"
+                  [masteryLevel]="recommendation().mastery"
+                  [defaultAlias]="practiceAlias()"
+                  [reviewTopics]="reviewTopics()"
+                  (saved)="onSessionSaved($event)"
+                  (backToPlan)="openView('progreso', 'progreso')"
+                />
+              }
+            </div>
+
+            <div
+              class="practice-mode-panel"
+              role="tabpanel"
+              aria-labelledby="practice-tab-manual"
+              [class.is-hidden]="practiceMode() !== 'manual'"
+            >
+              <section id="practica" class="section practice-section">
+                <div class="container practice-grid">
+                  <div class="practice-copy">
+                    <p class="eyebrow">
+                      {{ editingId() === null ? 'Nueva práctica' : 'Editando práctica' }}
+                    </p>
+                    <h2>
+                      {{
+                        editingId() === null
+                          ? 'Convierte cada intento en una pista.'
+                          : 'Ajusta lo que registraste.'
+                      }}
+                    </h2>
+                    <p>
+                      Completa el registro mientras el ejercicio está fresco. Los detalles opcionales
+                      son los que convierten una lista de respuestas en una herramienta de estudio.
+                    </p>
+                    <ul class="practice-tips">
+                      <li><span>1</span> Usa un alias, nunca tu nombre real ni tu correo.</li>
+                      <li><span>2</span> Anota el error que te frenó, aunque la respuesta fuera correcta.</li>
+                      <li><span>3</span> Marca los temas que ya dominas para ver tu avance con claridad.</li>
+                    </ul>
+                    @if (editingId() !== null) {
+                      <div class="editing-badge">
+                        <span class="live-dot"></span>
+                        Editando la respuesta #{{ editingId() }}
+                      </div>
+                    }
+                  </div>
+
+                  <form class="practice-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+                    <div class="form-grid">
+                      <div class="field">
+                        <label for="alias">Alias <span class="required" aria-hidden="true">*</span></label>
+                        <input
+                          id="alias"
+                          type="text"
+                          formControlName="alias"
+                          maxlength="40"
+                          autocomplete="off"
+                          placeholder="ej. luna_42"
+                          [attr.aria-invalid]="isInvalid(form.controls.alias)"
+                          [attr.aria-describedby]="isInvalid(form.controls.alias) ? 'alias-error' : 'alias-help'"
+                        />
+                        <span class="field-help" id="alias-help">Sin @ ni espacios. No uses tu nombre completo.</span>
+                        @if (isInvalid(form.controls.alias)) {
+                          <p class="field-error" id="alias-error">
+                            @if (form.controls.alias.hasError('required')) {
+                              El alias es obligatorio.
+                            } @else if (form.controls.alias.hasError('maxlength')) {
+                              Usa 40 caracteres como máximo.
+                            } @else if (form.controls.alias.hasError('aliasInvalido')) {
+                              El alias no puede ser un correo ni un nombre completo.
+                            }
+                          </p>
+                        }
+                      </div>
+
+                      <div class="field">
+                        <label for="topic">Tema <span class="required" aria-hidden="true">*</span></label>
+                        <input
+                          id="topic"
+                          type="text"
+                          formControlName="topic"
+                          maxlength="80"
+                          autocomplete="off"
+                          placeholder="ej. fracciones"
+                          [attr.aria-invalid]="isInvalid(form.controls.topic)"
+                          [attr.aria-describedby]="isInvalid(form.controls.topic) ? 'topic-error' : null"
+                        />
+                        @if (isInvalid(form.controls.topic)) {
+                          <p class="field-error" id="topic-error">
+                            @if (form.controls.topic.hasError('required')) {
+                              El tema es obligatorio.
+                            } @else if (form.controls.topic.hasError('maxlength')) {
+                              Usa 80 caracteres como máximo.
+                            }
+                          </p>
+                        }
+                      </div>
+
+                      <div class="field field-full">
+                        <label for="statement">Enunciado <span class="required" aria-hidden="true">*</span></label>
+                        <textarea
+                          id="statement"
+                          rows="3"
+                          formControlName="statement"
+                          placeholder="ej. 1/2 + 1/4 = ?"
+                          [attr.aria-invalid]="isInvalid(form.controls.statement)"
+                          [attr.aria-describedby]="isInvalid(form.controls.statement) ? 'statement-error' : null"
+                        ></textarea>
+                        @if (isInvalid(form.controls.statement)) {
+                          <p class="field-error" id="statement-error">El enunciado es obligatorio.</p>
+                        }
+                      </div>
+
+                      <div class="field field-full">
+                        <label for="answer">Tu respuesta <span class="required" aria-hidden="true">*</span></label>
+                        <textarea
+                          id="answer"
+                          rows="2"
+                          formControlName="answer"
+                          placeholder="ej. 3/4"
+                          [attr.aria-invalid]="isInvalid(form.controls.answer)"
+                          [attr.aria-describedby]="isInvalid(form.controls.answer) ? 'answer-error' : null"
+                        ></textarea>
+                        @if (isInvalid(form.controls.answer)) {
+                          <p class="field-error" id="answer-error">La respuesta es obligatoria.</p>
+                        }
+                      </div>
+
+                      <div class="field">
+                        <label for="timeSeconds">Tiempo en segundos <span class="required" aria-hidden="true">*</span></label>
+                        <input
+                          id="timeSeconds"
+                          type="number"
+                          inputmode="numeric"
+                          min="0"
+                          step="1"
+                          formControlName="timeSeconds"
+                          [attr.aria-invalid]="isInvalid(form.controls.timeSeconds)"
+                          [attr.aria-describedby]="isInvalid(form.controls.timeSeconds) ? 'time-error' : null"
+                        />
+                        @if (isInvalid(form.controls.timeSeconds)) {
+                          <p class="field-error" id="time-error">
+                            @if (form.controls.timeSeconds.hasError('required')) {
+                              El tiempo es obligatorio.
+                            } @else if (form.controls.timeSeconds.hasError('min')) {
+                              El tiempo no puede ser negativo.
+                            }
+                          </p>
+                        }
+                      </div>
+
+                      <div class="field">
+                        <label for="learningStyle">Estilo de aprendizaje</label>
+                        <input
+                          id="learningStyle"
+                          type="text"
+                          formControlName="learningStyle"
+                          maxlength="40"
+                          autocomplete="off"
+                          placeholder="ej. visual, auditivo…"
+                        />
+                        @if (isInvalid(form.controls.learningStyle)) {
+                          <p class="field-error">Usa 40 caracteres como máximo.</p>
+                        }
+                      </div>
+
+                      <div class="field field-full">
+                        <label for="frequentError">Error frecuente</label>
+                        <input
+                          id="frequentError"
+                          type="text"
+                          formControlName="frequentError"
+                          maxlength="160"
+                          autocomplete="off"
+                          placeholder="ej. olvido invertir el signo al despejar"
+                        />
+                        @if (isInvalid(form.controls.frequentError)) {
+                          <p class="field-error">Usa 160 caracteres como máximo.</p>
+                        }
+                      </div>
+
+                      <div class="field field-full">
+                        <label for="masteredTopics">Temas que ya dominas</label>
+                        <input
+                          id="masteredTopics"
+                          type="text"
+                          formControlName="masteredTopics"
+                          maxlength="240"
+                          autocomplete="off"
+                          placeholder="ej. suma de fracciones, ecuaciones lineales"
+                        />
+                        @if (isInvalid(form.controls.masteredTopics)) {
+                          <p class="field-error">Usa 240 caracteres como máximo.</p>
+                        }
+                      </div>
+
+                      <label class="correct-toggle field-full" for="correct">
+                        <input id="correct" type="checkbox" formControlName="correct" />
+                        <span class="toggle-track" aria-hidden="true"><span></span></span>
+                        <span class="toggle-copy">
+                          <strong>¿La respuesta fue correcta?</strong>
+                          <small>Marca la casilla si llegaste al resultado correcto.</small>
+                        </span>
+                      </label>
+                    </div>
+
+                    <div class="form-actions">
+                      <button type="submit" class="button" [disabled]="saving()">
+                        @if (saving()) {
+                          Guardando…
+                        } @else if (editingId() !== null) {
+                          Guardar cambios
+                        } @else {
+                          Registrar respuesta
+                        }
+                      </button>
+                      @if (editingId() !== null) {
+                        <button
+                          type="button"
+                          class="button button-ghost"
+                          [disabled]="saving()"
+                          (click)="cancelEdit()"
+                        >
+                          Cancelar
+                        </button>
+                      }
+                      <p class="form-footnote">Los campos con <span aria-hidden="true">*</span> son obligatorios.</p>
+                    </div>
+                  </form>
+                </div>
+              </section>
+            </div>
+
+            <div
+              class="practice-mode-panel"
+              role="tabpanel"
+              aria-labelledby="practice-tab-banco"
+              [class.is-hidden]="practiceMode() !== 'banco'"
+            >
+              <section id="banco" class="section bank-section">
+                <div class="container">
+                  <div class="section-heading bank-heading">
+                    <div>
+                      <p class="eyebrow">Banco de práctica</p>
+                      <h2>Doce ejercicios para elegir.</h2>
+                    </div>
+                    <p class="section-intro">
+                      La práctica guiada recomienda un ejercicio, pero también puedes elegir el tema y
+                      el nivel que quieres trabajar hoy.
+                    </p>
+                  </div>
+
+                  <div class="bank-toolbar">
+                    <label class="alias-filter">
+                      <span>Tema</span>
+                      <select [value]="bankTopic()" (change)="onBankTopicChange($event)">
+                        <option value="todos" [selected]="bankTopic() === 'todos'">Todos los temas</option>
+                        @for (topic of bankTopics; track topic) {
+                          <option [value]="topic" [selected]="bankTopic() === topic">{{ topic }}</option>
+                        }
+                      </select>
+                    </label>
+
+                    <label class="alias-filter">
+                      <span>Nivel</span>
+                      <select [value]="bankDifficulty()" (change)="onBankDifficultyChange($event)">
+                        <option value="todas" [selected]="bankDifficulty() === 'todas'">Todos los niveles</option>
+                        <option value="facil" [selected]="bankDifficulty() === 'facil'">Fácil</option>
+                        <option value="media" [selected]="bankDifficulty() === 'media'">Media</option>
+                        <option value="dificil" [selected]="bankDifficulty() === 'dificil'">Difícil</option>
+                      </select>
+                    </label>
+
+                    <span class="bank-count">{{ filteredBank().length }} de {{ bankTotal }} ejercicios</span>
+
+                    @if (filteredBank().length !== bankTotal) {
+                      <button type="button" class="text-button" (click)="clearBankFilters()">Limpiar filtros</button>
+                    }
+                  </div>
+
+                  <div class="bank-grid">
+                    @for (exercise of filteredBank(); track exercise.id) {
+                      <article class="bank-card" [attr.data-difficulty]="exercise.difficulty">
+                        <div class="bank-card-head">
+                          <span class="bank-topic">{{ exercise.topic }}</span>
+                          <span class="bank-level">{{ difficultyLabel(exercise.difficulty) }}</span>
+                        </div>
+                        <p class="bank-statement">{{ exercise.statement }}</p>
+                        <div class="bank-meta">
+                          @if (bankAttempts(exercise) > 0) {
+                            <span>
+                              {{ bankAttempts(exercise) }}
+                              {{ bankAttempts(exercise) === 1 ? 'intento' : 'intentos' }} ·
+                              {{ bankAccuracy(exercise) }}% de acierto
+                            </span>
+                          } @else {
+                            <span>Sin intentos todavía</span>
+                          }
+                        </div>
+                        <button type="button" class="button button-small" (click)="practiceFromBank(exercise)">
+                          Practicar este
+                        </button>
+                      </article>
+                    } @empty {
+                      <div class="bank-empty">
+                        <strong>No hay ejercicios con esos filtros.</strong>
+                        <p>Prueba con otro tema o nivel.</p>
+                        <button type="button" class="button button-ghost button-small" (click)="clearBankFilters()">
+                          Ver todos
+                        </button>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- PROGRESO -->
+      <div
+        class="workspace-view"
+        [class.is-hidden]="activeView() !== 'progreso'"
+        [attr.aria-hidden]="activeView() !== 'progreso' ? 'true' : null"
+      >
+        <section id="progreso" class="section progress-section">
+          <div class="view-heading">
+            <div>
+              <p class="eyebrow">Tu panorama</p>
+              <h2>Dónde estás y qué conviene reforzar</h2>
+              <p>
+                Los indicadores se calculan con las respuestas registradas. La cola prioriza los temas
+                que más necesitan tu atención hoy.
+              </p>
+            </div>
+            <span class="view-status"><span class="live-dot"></span> {{ selectedAlias() || 'Sin alias' }}</span>
+          </div>
+
+          <div class="progress-dashboard-grid">
+            <article class="topics-panel" data-testid="topics-panel">
+              <div class="topics-head">
+                <div>
+                  <p class="eyebrow">Por tema</p>
+                  <h3>Progreso por tema</h3>
+                </div>
+                <span class="topics-scope">{{ selectedAlias() || 'Sin alias' }}</span>
+              </div>
+
+              @if (loading()) {
+                <div class="topic-loading" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+              } @else if (topicInsights().length === 0) {
+                <div class="topics-empty">
+                  <strong>Aún no hay temas para comparar.</strong>
+                  <p>Registra una práctica y aquí aparecerá tu avance por tema.</p>
+                </div>
+              } @else {
+                <div class="topic-list">
+                  @for (topic of topicInsights(); track topic.topic) {
+                    <article class="topic-card" data-testid="topic-card" [attr.data-mastery]="topic.mastery">
+                      <div class="topic-card-head">
+                        <div class="topic-name">
+                          <strong>{{ topic.topic }}</strong>
+                          <span>
+                            {{ topic.attempts }}
+                            {{ topic.attempts === 1 ? 'intento' : 'intentos' }}
+                          </span>
+                        </div>
+                        <span class="mastery-badge">{{ masteryLabel(topic.mastery) }}</span>
+                      </div>
+
+                      <div class="topic-bar" aria-hidden="true">
+                        <span [style.width.%]="topic.successRate"></span>
+                      </div>
+
+                      <div class="topic-stats">
+                        <span><strong>{{ topic.successRate }}%</strong> aciertos</span>
+                        <span><strong>{{ topic.averageTime }} s</strong> promedio</span>
+                        <span class="topic-trend" [attr.data-trend]="topic.trend">{{ trendLabel(topic) }}</span>
+                      </div>
+
+                      @if (topic.frequentError) {
+                        <p class="topic-error"><strong>Error:</strong> {{ topic.frequentError }}</p>
+                      }
+                    </article>
+                  }
+                </div>
+              }
+            </article>
+
+            @if (loading()) {
+              <div class="review-plan-loading" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+              <p class="sr-only" role="status">Cargando tu cola de repaso…</p>
+            } @else {
+              <app-review-plan
+                [plan]="reviewPlan()"
+                (practiceRequested)="onReviewPractice($event)"
+                (registerPractice)="openPractice('manual')"
+              />
+            }
+          </div>
+        </section>
+      </div>
+
+      <!-- HISTORIAL -->
+      <div
+        class="workspace-view"
+        [class.is-hidden]="activeView() !== 'historial'"
+        [attr.aria-hidden]="activeView() !== 'historial' ? 'true' : null"
+      >
+        <section id="respuestas" class="section responses-section">
+          <div class="view-heading responses-heading">
+            <div>
+              <p class="eyebrow">Bitácora</p>
+              <h2>Respuestas registradas</h2>
+            </div>
+            <span class="count-pill">
+              {{ visibleCount() === total() ? total() + ' en total' : visibleCount() + ' de ' + total() }}
+            </span>
+          </div>
+
+          <div class="history-toolbar">
+            <label class="history-search">
+              <span class="sr-only">Buscar en las respuestas</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="8.5" cy="8.5" r="5.5" />
+                <path d="M13 13l4 4" />
+              </svg>
+              <input
+                type="search"
+                placeholder="Buscar por alias, tema o enunciado"
+                [value]="searchTerm()"
+                (input)="onSearch($event)"
+              />
+            </label>
+
             <label class="alias-filter">
-              <span>Vista</span>
-              <select [value]="selectedAlias()" (change)="onAliasChange($event)">
-                <option value="todos" [selected]="selectedAlias() === 'todos'">Todos los alias</option>
-                @for (alias of aliases(); track alias) {
-                  <option [value]="alias" [selected]="selectedAlias() === alias">{{ alias }}</option>
+              <span>Tema</span>
+              <select [value]="topicFilter()" (change)="onTopicFilterChange($event)">
+                <option value="todos" [selected]="topicFilter() === 'todos'">Todos los temas</option>
+                @for (topic of availableTopics(); track topic) {
+                  <option [value]="topic" [selected]="topicFilter() === topic">{{ topic }}</option>
                 }
               </select>
             </label>
+
+            <label class="history-check">
+              <input type="checkbox" [checked]="onlyIncorrect()" (change)="onOnlyIncorrectChange($event)" />
+              Solo por repasar
+            </label>
+
+            <label class="alias-filter history-sort">
+              <span>Orden</span>
+              <select [value]="sortOrder()" (change)="onSortChange($event)">
+                <option value="recientes" [selected]="sortOrder() === 'recientes'">Más recientes</option>
+                <option value="antiguas" [selected]="sortOrder() === 'antiguas'">Más antiguas</option>
+                <option value="tiempo" [selected]="sortOrder() === 'tiempo'">Mayor tiempo</option>
+              </select>
+            </label>
+
+            @if (hasHistoryFilters()) {
+              <button type="button" class="text-button history-clear" (click)="clearHistoryFilters()">Limpiar</button>
+            }
+
+            <button type="button" class="button button-ghost button-small export-button" (click)="exportCsv()">
+              Exportar CSV
+            </button>
           </div>
 
           @if (loading()) {
-            <div class="topic-loading" aria-hidden="true">
-              <span></span>
-              <span></span>
-              <span></span>
+            <div class="response-grid" aria-hidden="true">
+              @for (skeleton of skeletons; track skeleton) {
+                <div class="response-skeleton"></div>
+              }
             </div>
-          } @else if (topicInsights().length === 0) {
-            <div class="topics-empty">
-              <strong>Aún no hay temas para comparar.</strong>
-              <p>Registra una práctica y aquí aparecerá tu avance por tema.</p>
+            <p class="sr-only" role="status">Cargando respuestas…</p>
+          } @else if (scopedResponses().length === 0) {
+            <div class="empty-state" data-testid="empty-state">
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <path d="M32 6l6 18 18 6-18 6-6 18-6-18-18-6 18-6 6-18z" />
+                <circle cx="50" cy="12" r="4" />
+              </svg>
+              <h3>Aún no hay respuestas</h3>
+              <p>Registra tu primera práctica y los tres indicadores empezarán a moverse.</p>
+              <a class="button button-ghost" href="#practica" (click)="openPractice('manual', $event)">
+                Registrar la primera
+              </a>
+            </div>
+          } @else if (visibleResponses().length === 0) {
+            <div class="empty-state" data-testid="filtered-empty-state">
+              <h3>No encontramos coincidencias</h3>
+              <p>Cambia la búsqueda, el tema o el filtro de respuestas.</p>
+              <button type="button" class="button button-ghost" (click)="clearHistoryFilters()">
+                Limpiar filtros
+              </button>
             </div>
           } @else {
-            <div class="topic-list">
-              @for (topic of topicInsights(); track topic.topic) {
-                <article
-                  class="topic-card"
-                  data-testid="topic-card"
-                  [attr.data-mastery]="topic.mastery"
-                >
-                  <div class="topic-card-head">
-                    <div class="topic-name">
-                      <strong>{{ topic.topic }}</strong>
-                      <span>
-                        {{ topic.attempts }}
-                        {{ topic.attempts === 1 ? 'intento' : 'intentos' }}
-                      </span>
+            <div class="response-grid">
+              @for (response of visibleResponses(); track response.id) {
+                <article class="response-card" data-testid="response-card" [class.is-editing]="editingId() === response.id">
+                  <div class="response-head">
+                    <div class="response-identity">
+                      <span class="avatar" aria-hidden="true">{{ response.alias.charAt(0).toUpperCase() }}</span>
+                      <div>
+                        <strong>{{ response.alias }}</strong>
+                        <span class="topic">{{ response.topic }}</span>
+                      </div>
                     </div>
-                    <span class="mastery-badge">{{ masteryLabel(topic.mastery) }}</span>
-                  </div>
-
-                  <div class="topic-bar" aria-hidden="true">
-                    <span [style.width.%]="topic.successRate"></span>
-                  </div>
-
-                  <div class="topic-stats">
-                    <span><strong>{{ topic.successRate }}%</strong> aciertos</span>
-                    <span><strong>{{ topic.averageTime }} s</strong> promedio</span>
-                    <span class="topic-trend" [attr.data-trend]="topic.trend">
-                      {{ trendLabel(topic) }}
+                    <span class="badge" [class.badge-correct]="response.correct" [class.badge-incorrect]="!response.correct">
+                      {{ response.correct ? 'Correcta' : 'Por repasar' }}
                     </span>
                   </div>
 
-                  @if (topic.frequentError) {
-                    <p class="topic-error">
-                      <strong>Error:</strong> {{ topic.frequentError }}
-                    </p>
-                  }
+                  <p class="response-statement">{{ response.statement }}</p>
+
+                  <dl class="response-meta">
+                    <div>
+                      <dt>Respuesta</dt>
+                      <dd>{{ response.answer }}</dd>
+                    </div>
+                    <div>
+                      <dt>Tiempo</dt>
+                      <dd>{{ response.timeSeconds }} s</dd>
+                    </div>
+                    @if (response.learningStyle) {
+                      <div>
+                        <dt>Estilo</dt>
+                        <dd>{{ response.learningStyle }}</dd>
+                      </div>
+                    }
+                    @if (response.frequentError) {
+                      <div class="meta-wide">
+                        <dt>Error frecuente</dt>
+                        <dd>{{ response.frequentError }}</dd>
+                      </div>
+                    }
+                    @if (response.masteredTopics) {
+                      <div class="meta-wide">
+                        <dt>Temas dominados</dt>
+                        <dd>{{ response.masteredTopics }}</dd>
+                      </div>
+                    }
+                  </dl>
+
+                  <footer class="response-footer">
+                    <time [attr.datetime]="response.createdAt">{{ formatDate(response.createdAt) }}</time>
+                    <div class="card-actions">
+                      <button type="button" class="text-button" [disabled]="deletingId() !== null" (click)="edit(response)">
+                        Editar
+                      </button>
+                      <button type="button" class="text-button danger" [disabled]="deletingId() !== null" (click)="remove(response)">
+                        @if (deletingId() === response.id) {
+                          Eliminando…
+                        } @else {
+                          Eliminar
+                        }
+                      </button>
+                    </div>
+                  </footer>
                 </article>
               }
             </div>
           }
-        </article>
+        </section>
       </div>
+    </main>
 
-      @if (loading()) {
-        <div class="review-plan-loading" aria-hidden="true">
-          <span></span>
-          <span></span>
-          <span></span>
-        </div>
-        <p class="sr-only" role="status">Cargando tu cola de repaso…</p>
-      } @else {
-        <app-review-plan [plan]="reviewPlan()" (practiceRequested)="onReviewPractice($event)" />
-      }
-    </div>
-  </section>
-
-  <app-learning-analyzer
-    [responses]="journeyResponses()"
-    [activeCourse]="activeCourse()"
-    [alias]="practiceAlias()"
-    (startSession)="onCoachSession($event)"
-    (assignCourse)="assignCourse($event)"
-  />
-
-  <section id="practica" class="section practice-section" #formSection>
-    <div class="container practice-grid">
-      <div class="practice-copy">
-        <p class="eyebrow">{{ editingId() === null ? 'Nueva práctica' : 'Editando práctica' }}</p>
-        <h2>
-          {{ editingId() === null ? 'Convierte cada intento en una pista.' : 'Ajusta lo que registraste.' }}
-        </h2>
-        <p>
-          Completa el registro mientras el ejercicio está fresco. Los detalles opcionales son los
-          que convierten una lista de respuestas en una herramienta de estudio.
-        </p>
-        <ul class="practice-tips">
-          <li>
-            <span>1</span>
-            Usa un alias, nunca tu nombre real ni tu correo.
-          </li>
-          <li>
-            <span>2</span>
-            Anota el error que te frenó, aunque la respuesta fuera correcta.
-          </li>
-          <li>
-            <span>3</span>
-            Marca los temas que ya dominas para ver tu avance con claridad.
-          </li>
-        </ul>
-        @if (editingId() !== null) {
-          <div class="editing-badge">
-            <span class="live-dot"></span>
-            Editando la respuesta #{{ editingId() }}
-          </div>
-        }
-      </div>
-
-      <form class="practice-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <div class="form-grid">
-          <div class="field">
-            <label for="alias">Alias <span class="required" aria-hidden="true">*</span></label>
-            <input
-              id="alias"
-              type="text"
-              formControlName="alias"
-              maxlength="40"
-              autocomplete="off"
-              placeholder="ej. luna_42"
-              [attr.aria-invalid]="isInvalid(form.controls.alias)"
-              [attr.aria-describedby]="isInvalid(form.controls.alias) ? 'alias-error' : 'alias-help'"
-            />
-            <span class="field-help" id="alias-help">Sin @ ni espacios. No uses tu nombre completo.</span>
-            @if (isInvalid(form.controls.alias)) {
-              <p class="field-error" id="alias-error">
-                @if (form.controls.alias.hasError('required')) {
-                  El alias es obligatorio.
-                } @else if (form.controls.alias.hasError('maxlength')) {
-                  Usa 40 caracteres como máximo.
-                } @else if (form.controls.alias.hasError('aliasInvalido')) {
-                  El alias no puede ser un correo ni un nombre completo.
-                }
-              </p>
-            }
-          </div>
-
-          <div class="field">
-            <label for="topic">Tema <span class="required" aria-hidden="true">*</span></label>
-            <input
-              id="topic"
-              type="text"
-              formControlName="topic"
-              maxlength="80"
-              autocomplete="off"
-              placeholder="ej. fracciones"
-              [attr.aria-invalid]="isInvalid(form.controls.topic)"
-              [attr.aria-describedby]="isInvalid(form.controls.topic) ? 'topic-error' : null"
-            />
-            @if (isInvalid(form.controls.topic)) {
-              <p class="field-error" id="topic-error">
-                @if (form.controls.topic.hasError('required')) {
-                  El tema es obligatorio.
-                } @else if (form.controls.topic.hasError('maxlength')) {
-                  Usa 80 caracteres como máximo.
-                }
-              </p>
-            }
-          </div>
-
-          <div class="field field-full">
-            <label for="statement">Enunciado <span class="required" aria-hidden="true">*</span></label>
-            <textarea
-              id="statement"
-              rows="3"
-              formControlName="statement"
-              placeholder="ej. 1/2 + 1/4 = ?"
-              [attr.aria-invalid]="isInvalid(form.controls.statement)"
-              [attr.aria-describedby]="isInvalid(form.controls.statement) ? 'statement-error' : null"
-            ></textarea>
-            @if (isInvalid(form.controls.statement)) {
-              <p class="field-error" id="statement-error">El enunciado es obligatorio.</p>
-            }
-          </div>
-
-          <div class="field field-full">
-            <label for="answer">Tu respuesta <span class="required" aria-hidden="true">*</span></label>
-            <textarea
-              id="answer"
-              rows="2"
-              formControlName="answer"
-              placeholder="ej. 3/4"
-              [attr.aria-invalid]="isInvalid(form.controls.answer)"
-              [attr.aria-describedby]="isInvalid(form.controls.answer) ? 'answer-error' : null"
-            ></textarea>
-            @if (isInvalid(form.controls.answer)) {
-              <p class="field-error" id="answer-error">La respuesta es obligatoria.</p>
-            }
-          </div>
-
-          <div class="field">
-            <label for="timeSeconds">Tiempo en segundos <span class="required" aria-hidden="true">*</span></label>
-            <input
-              id="timeSeconds"
-              type="number"
-              inputmode="numeric"
-              min="0"
-              step="1"
-              formControlName="timeSeconds"
-              [attr.aria-invalid]="isInvalid(form.controls.timeSeconds)"
-              [attr.aria-describedby]="isInvalid(form.controls.timeSeconds) ? 'time-error' : null"
-            />
-            @if (isInvalid(form.controls.timeSeconds)) {
-              <p class="field-error" id="time-error">
-                @if (form.controls.timeSeconds.hasError('required')) {
-                  El tiempo es obligatorio.
-                } @else if (form.controls.timeSeconds.hasError('min')) {
-                  El tiempo no puede ser negativo.
-                }
-              </p>
-            }
-          </div>
-
-          <div class="field">
-            <label for="learningStyle">Estilo de aprendizaje</label>
-            <input
-              id="learningStyle"
-              type="text"
-              formControlName="learningStyle"
-              maxlength="40"
-              autocomplete="off"
-              placeholder="ej. visual, auditivo…"
-            />
-            @if (isInvalid(form.controls.learningStyle)) {
-              <p class="field-error">Usa 40 caracteres como máximo.</p>
-            }
-          </div>
-
-          <div class="field field-full">
-            <label for="frequentError">Error frecuente</label>
-            <input
-              id="frequentError"
-              type="text"
-              formControlName="frequentError"
-              maxlength="160"
-              autocomplete="off"
-              placeholder="ej. olvido invertir el signo al despejar"
-            />
-            @if (isInvalid(form.controls.frequentError)) {
-              <p class="field-error">Usa 160 caracteres como máximo.</p>
-            }
-          </div>
-
-          <div class="field field-full">
-            <label for="masteredTopics">Temas que ya dominas</label>
-            <input
-              id="masteredTopics"
-              type="text"
-              formControlName="masteredTopics"
-              maxlength="240"
-              autocomplete="off"
-              placeholder="ej. suma de fracciones, ecuaciones lineales"
-            />
-            @if (isInvalid(form.controls.masteredTopics)) {
-              <p class="field-error">Usa 240 caracteres como máximo.</p>
-            }
-          </div>
-
-          <label class="correct-toggle field-full" for="correct">
-            <input id="correct" type="checkbox" formControlName="correct" />
-            <span class="toggle-track" aria-hidden="true"><span></span></span>
-            <span class="toggle-copy">
-              <strong>¿La respuesta fue correcta?</strong>
-              <small>Marca la casilla si llegaste al resultado correcto.</small>
-            </span>
-          </label>
-        </div>
-
-        <div class="form-actions">
-          <button type="submit" class="button" [disabled]="saving()">
-            @if (saving()) {
-              Guardando…
-            } @else if (editingId() !== null) {
-              Guardar cambios
-            } @else {
-              Registrar respuesta
-            }
-          </button>
-          @if (editingId() !== null) {
-            <button
-              type="button"
-              class="button button-ghost"
-              [disabled]="saving()"
-              (click)="cancelEdit()"
-            >
-              Cancelar
-            </button>
-          }
-          <p class="form-footnote">Los campos con <span aria-hidden="true">*</span> son obligatorios.</p>
-        </div>
-      </form>
-    </div>
-  </section>
-
-  @if (initialLoadComplete()) {
-    <app-practice-coach
-      [recommendedTopic]="recommendation().topic"
-      [masteryLevel]="recommendation().mastery"
-      [defaultAlias]="practiceAlias()"
-      (saved)="onPracticeSaved($event)"
-    />
-
-    <app-practice-session
-      [recommendedTopic]="recommendation().topic"
-      [masteryLevel]="recommendation().mastery"
-      [defaultAlias]="practiceAlias()"
-      [reviewTopics]="reviewTopics()"
-      (saved)="onSessionSaved($event)"
-    />
-  }
-
-  <section id="banco" class="section bank-section">
-    <div class="container">
-      <div class="section-heading bank-heading">
-        <div>
-          <p class="eyebrow">Banco de práctica</p>
-          <h2>Doce ejercicios para elegir.</h2>
-        </div>
-        <p class="section-intro">
-          La práctica guiada recomienda un ejercicio, pero también puedes elegir el tema y el
-          nivel que quieres trabajar hoy.
-        </p>
-      </div>
-
-      <div class="bank-toolbar">
-        <label class="alias-filter">
-          <span>Tema</span>
-          <select [value]="bankTopic()" (change)="onBankTopicChange($event)">
-            <option value="todos" [selected]="bankTopic() === 'todos'">Todos los temas</option>
-            @for (topic of bankTopics; track topic) {
-              <option [value]="topic" [selected]="bankTopic() === topic">{{ topic }}</option>
-            }
-          </select>
-        </label>
-
-        <label class="alias-filter">
-          <span>Nivel</span>
-          <select [value]="bankDifficulty()" (change)="onBankDifficultyChange($event)">
-            <option value="todas" [selected]="bankDifficulty() === 'todas'">Todos los niveles</option>
-            <option value="facil" [selected]="bankDifficulty() === 'facil'">Fácil</option>
-            <option value="media" [selected]="bankDifficulty() === 'media'">Media</option>
-            <option value="dificil" [selected]="bankDifficulty() === 'dificil'">Difícil</option>
-          </select>
-        </label>
-
-        <span class="bank-count">{{ filteredBank().length }} de {{ bankTotal }} ejercicios</span>
-
-        @if (filteredBank().length !== bankTotal) {
-          <button type="button" class="text-button" (click)="clearBankFilters()">Limpiar filtros</button>
-        }
-      </div>
-
-      <div class="bank-grid">
-        @for (exercise of filteredBank(); track exercise.id) {
-          <article class="bank-card" [attr.data-difficulty]="exercise.difficulty">
-            <div class="bank-card-head">
-              <span class="bank-topic">{{ exercise.topic }}</span>
-              <span class="bank-level">{{ difficultyLabel(exercise.difficulty) }}</span>
-            </div>
-            <p class="bank-statement">{{ exercise.statement }}</p>
-            <div class="bank-meta">
-              @if (bankAttempts(exercise) > 0) {
-                <span>
-                  {{ bankAttempts(exercise) }}
-                  {{ bankAttempts(exercise) === 1 ? 'intento' : 'intentos' }} ·
-                  {{ bankAccuracy(exercise) }}% de acierto
-                </span>
-              } @else {
-                <span>Sin intentos todavía</span>
-              }
-            </div>
-            <button type="button" class="button button-small" (click)="practiceFromBank(exercise)">
-              Practicar este
-            </button>
-          </article>
-        } @empty {
-          <div class="bank-empty">
-            <strong>No hay ejercicios con esos filtros.</strong>
-            <p>Prueba con otro tema o nivel.</p>
-            <button type="button" class="button button-ghost button-small" (click)="clearBankFilters()">
-              Ver todos
-            </button>
-          </div>
-        }
-      </div>
-    </div>
-  </section>
-
-  <section id="respuestas" class="section responses-section">
-    <div class="container">
-      <div class="section-heading responses-heading">
-        <div>
-          <p class="eyebrow">Bitácora</p>
-          <h2>Respuestas registradas</h2>
-        </div>
-        <span class="count-pill">
-          {{ visibleCount() === total() ? total() + ' en total' : visibleCount() + ' de ' + total() }}
-        </span>
-      </div>
-
-      <div class="history-toolbar">
-        <label class="history-search">
-          <span class="sr-only">Buscar en las respuestas</span>
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <circle cx="8.5" cy="8.5" r="5.5" />
-            <path d="M13 13l4 4" />
+    <footer class="site-footer workspace-footer">
+      <div class="footer-inner">
+        <a class="brand brand-footer" href="#hoy" (click)="openView('hoy', 'hoy', $event)" aria-label="Lumina Learn, volver a Hoy">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 2.5l2.8 8.7 8.7 2.8-8.7 2.8L16 25.5l-2.8-8.7L4.5 14l8.7-2.8L16 2.5z" />
+            <circle cx="25.5" cy="6.5" r="2.2" />
           </svg>
-          <input
-            type="search"
-            placeholder="Buscar por alias, tema o enunciado"
-            [value]="searchTerm()"
-            (input)="onSearch($event)"
-          />
-        </label>
-
-        <label class="alias-filter">
-          <span>Tema</span>
-          <select [value]="topicFilter()" (change)="onTopicFilterChange($event)">
-            <option value="todos" [selected]="topicFilter() === 'todos'">Todos los temas</option>
-            @for (topic of availableTopics(); track topic) {
-              <option [value]="topic" [selected]="topicFilter() === topic">{{ topic }}</option>
-            }
-          </select>
-        </label>
-
-        <label class="history-check">
-          <input
-            type="checkbox"
-            [checked]="onlyIncorrect()"
-            (change)="onOnlyIncorrectChange($event)"
-          />
-          Solo por repasar
-        </label>
-
-        <label class="alias-filter history-sort">
-          <span>Orden</span>
-          <select [value]="sortOrder()" (change)="onSortChange($event)">
-            <option value="recientes" [selected]="sortOrder() === 'recientes'">Más recientes</option>
-            <option value="antiguas" [selected]="sortOrder() === 'antiguas'">Más antiguas</option>
-            <option value="tiempo" [selected]="sortOrder() === 'tiempo'">Mayor tiempo</option>
-          </select>
-        </label>
-
-        @if (hasHistoryFilters()) {
-          <button type="button" class="text-button history-clear" (click)="clearHistoryFilters()">
-            Limpiar
-          </button>
-        }
-
-        <button type="button" class="button button-ghost button-small export-button" (click)="exportCsv()">
-          Exportar CSV
-        </button>
+          <span>Lumina <strong>Learn</strong></span>
+        </a>
+        <p>Práctica con alias, sin datos personales. Hecho para aprender de cada intento.</p>
+        <span class="footer-year">© {{ year }}</span>
       </div>
-
-      @if (loading()) {
-        <div class="response-grid" aria-hidden="true">
-          @for (skeleton of skeletons; track skeleton) {
-            <div class="response-skeleton"></div>
-          }
-        </div>
-        <p class="sr-only" role="status">Cargando respuestas…</p>
-      } @else if (scopedResponses().length === 0) {
-        <div class="empty-state" data-testid="empty-state">
-          <svg viewBox="0 0 64 64" aria-hidden="true">
-            <path d="M32 6l6 18 18 6-18 6-6 18-6-18-18-6 18-6 6-18z" />
-            <circle cx="50" cy="12" r="4" />
-          </svg>
-          <h3>Aún no hay respuestas</h3>
-          <p>Registra tu primera práctica y los tres indicadores empezarán a moverse.</p>
-          <a class="button button-ghost" href="#practica">Registrar la primera</a>
-        </div>
-      } @else if (visibleResponses().length === 0) {
-        <div class="empty-state" data-testid="filtered-empty-state">
-          <h3>No encontramos coincidencias</h3>
-          <p>Cambia la búsqueda, el tema o el filtro de respuestas.</p>
-          <button type="button" class="button button-ghost" (click)="clearHistoryFilters()">
-            Limpiar filtros
-          </button>
-        </div>
-      } @else {
-        <div class="response-grid">
-          @for (response of visibleResponses(); track response.id) {
-            <article
-              class="response-card"
-              data-testid="response-card"
-              [class.is-editing]="editingId() === response.id"
-            >
-              <div class="response-head">
-                <div class="response-identity">
-                  <span class="avatar" aria-hidden="true">{{ response.alias.charAt(0).toUpperCase() }}</span>
-                  <div>
-                    <strong>{{ response.alias }}</strong>
-                    <span class="topic">{{ response.topic }}</span>
-                  </div>
-                </div>
-                <span
-                  class="badge"
-                  [class.badge-correct]="response.correct"
-                  [class.badge-incorrect]="!response.correct"
-                >
-                  {{ response.correct ? 'Correcta' : 'Por repasar' }}
-                </span>
-              </div>
-
-              <p class="response-statement">{{ response.statement }}</p>
-
-              <dl class="response-meta">
-                <div>
-                  <dt>Respuesta</dt>
-                  <dd>{{ response.answer }}</dd>
-                </div>
-                <div>
-                  <dt>Tiempo</dt>
-                  <dd>{{ response.timeSeconds }} s</dd>
-                </div>
-                @if (response.learningStyle) {
-                  <div>
-                    <dt>Estilo</dt>
-                    <dd>{{ response.learningStyle }}</dd>
-                  </div>
-                }
-                @if (response.frequentError) {
-                  <div class="meta-wide">
-                    <dt>Error frecuente</dt>
-                    <dd>{{ response.frequentError }}</dd>
-                  </div>
-                }
-                @if (response.masteredTopics) {
-                  <div class="meta-wide">
-                    <dt>Temas dominados</dt>
-                    <dd>{{ response.masteredTopics }}</dd>
-                  </div>
-                }
-              </dl>
-
-              <footer class="response-footer">
-                <time [attr.datetime]="response.createdAt">{{ formatDate(response.createdAt) }}</time>
-                <div class="card-actions">
-                  <button
-                    type="button"
-                    class="text-button"
-                    [disabled]="deletingId() !== null"
-                    (click)="edit(response)"
-                  >
-                    Editar
-                  </button>
-                  <button
-                    type="button"
-                    class="text-button danger"
-                    [disabled]="deletingId() !== null"
-                    (click)="remove(response)"
-                  >
-                    @if (deletingId() === response.id) {
-                      Eliminando…
-                    } @else {
-                      Eliminar
-                    }
-                  </button>
-                </div>
-              </footer>
-            </article>
-          }
-        </div>
-      }
-    </div>
-  </section>
-</main>
-
-<footer class="site-footer">
-  <div class="container footer-inner">
-    <a class="brand brand-footer" href="#inicio" aria-label="Lumina Learn, volver al inicio">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M16 2.5l2.8 8.7 8.7 2.8-8.7 2.8L16 25.5l-2.8-8.7L4.5 14l8.7-2.8L16 2.5z" />
-        <circle cx="25.5" cy="6.5" r="2.2" />
-      </svg>
-      <span>Lumina <strong>Learn</strong></span>
-    </a>
-    <p>Práctica con alias, sin datos personales. Hecho para aprender de cada intento.</p>
-    <span class="footer-year">© {{ year }}</span>
+    </footer>
   </div>
-</footer>
+</div>

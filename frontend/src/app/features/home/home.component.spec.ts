@@ -7,6 +7,7 @@ import { DEMO_ALIASES, DEMO_RESPONSES } from '../../core/demo/demo-responses';
 import { EXERCISE_BANK } from '../../core/practice/exercise-bank';
 import { ExerciseResponse } from '../../core/models/exercise-response';
 import { HomeComponent } from './home.component';
+import { LearningAnalyzerComponent } from './learning-analyzer/learning-analyzer.component';
 import { PracticeCoachComponent } from './practice-coach/practice-coach.component';
 import { PracticeSessionComponent } from './practice-session/practice-session.component';
 import { ReviewPlanComponent } from './review-plan/review-plan.component';
@@ -53,6 +54,7 @@ describe('HomeComponent', () => {
 
   afterEach(() => {
     http.verify();
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
   });
 
   it('muestra cero en los indicadores cuando no hay datos', () => {
@@ -212,7 +214,7 @@ describe('HomeComponent', () => {
     expect(plan.textContent).toContain('Olvidé invertir el signo');
   });
 
-  it('carga las prácticas de ejemplo y muestra la vista de todos los estudiantes', () => {
+  it('carga las prácticas de ejemplo y activa el primer alias de la demo', () => {
     component.seedDemo();
 
     for (let index = 0; index < DEMO_RESPONSES.length; index += 1) {
@@ -224,7 +226,7 @@ describe('HomeComponent', () => {
       .expectOne((request) => request.method === 'GET' && request.url.startsWith(API_URL))
       .flush(DEMO_ALIASES.map((alias, index) => sample({ id: 99 + index, alias })));
 
-    expect(component.selectedAlias()).toBe('todos');
+    expect(component.selectedAlias()).toBe(DEMO_ALIASES[0]);
     expect(component.practiceAlias()).toBe(DEMO_ALIASES[0]);
     expect(component.hasDemoData()).toBeTrue();
     expect(component.notice()).toContain('21 prácticas de ejemplo');
@@ -241,7 +243,7 @@ describe('HomeComponent', () => {
       }),
       sample({
         id: 2,
-        alias: 'sol',
+        alias: 'luna',
         topic: 'Fracciones',
         statement: '1/2 + 1/4 = ?',
         correct: true,
@@ -514,5 +516,117 @@ describe('HomeComponent', () => {
     expect(fixture.nativeElement.querySelector('.main-nav a[href="#sesion"]')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.plan-actions a[href="#sesion"]')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('#sesion')).not.toBeNull();
+  });
+
+  it('navega entre las vistas del workspace y marca la vista activa', () => {
+    const routeLink = fixture.nativeElement.querySelector(
+      '.main-nav a[href="#ruta"]',
+    ) as HTMLAnchorElement;
+
+    routeLink.click();
+    fixture.detectChanges();
+
+    expect(component.activeView()).toBe('ruta');
+    expect(component.activeViewLabel()).toBe('Mi ruta');
+    expect(window.location.hash).toBe('#ruta');
+    expect(routeLink.getAttribute('aria-current')).toBe('page');
+    expect(routeLink.classList).toContain('is-active');
+  });
+
+  it('conecta las acciones de los componentes con las vistas del workspace', () => {
+    const session = fixture.debugElement.query(By.directive(PracticeSessionComponent))
+      .componentInstance as PracticeSessionComponent;
+    session.backToPlan.emit();
+    fixture.detectChanges();
+    expect(component.activeView()).toBe('progreso');
+
+    const reviewPlan = fixture.debugElement.query(By.directive(ReviewPlanComponent))
+      .componentInstance as ReviewPlanComponent;
+    reviewPlan.registerPractice.emit();
+    fixture.detectChanges();
+    expect(component.activeView()).toBe('practica');
+    expect(component.practiceMode()).toBe('manual');
+
+    const analyzer = fixture.debugElement.query(By.directive(LearningAnalyzerComponent))
+      .componentInstance as LearningAnalyzerComponent;
+    analyzer.registerPractice.emit();
+    fixture.detectChanges();
+    expect(component.activeView()).toBe('practica');
+    expect(component.practiceMode()).toBe('manual');
+  });
+
+  it('restaura la vista desde el hash y responde a cambios externos', () => {
+    window.history.replaceState(null, '', '#ruta');
+    component.ngOnInit();
+    http
+      .expectOne((request) => request.method === 'GET' && request.url.startsWith(API_URL))
+      .flush([]);
+    fixture.detectChanges();
+
+    expect(component.activeView()).toBe('ruta');
+
+    window.history.replaceState(null, '', '#sesion');
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    fixture.detectChanges();
+
+    expect(component.activeView()).toBe('practica');
+    expect(component.practiceMode()).toBe('sesion');
+
+    window.history.replaceState(null, '', '#coach');
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    fixture.detectChanges();
+
+    expect(component.activeView()).toBe('coach');
+  });
+
+  it('cambia de modo de práctica y conserva el estado de los paneles', () => {
+    const coach = fixture.debugElement.query(By.directive(PracticeCoachComponent))
+      .componentInstance as PracticeCoachComponent;
+
+    component.practiceFromBank(EXERCISE_BANK[0]);
+    fixture.detectChanges();
+    expect(coach.exercise()?.id).toBe('algebra-1');
+    expect(component.practiceMode()).toBe('guiada');
+
+    const sessionTab = fixture.nativeElement.querySelector(
+      '#practice-tab-sesion',
+    ) as HTMLButtonElement;
+    sessionTab.click();
+    fixture.detectChanges();
+
+    expect(component.practiceMode()).toBe('sesion');
+    expect(sessionTab.getAttribute('aria-selected')).toBe('true');
+    const sessionPanel = fixture.nativeElement.querySelector(
+      '[aria-labelledby="practice-tab-sesion"]',
+    ) as HTMLElement;
+    expect(sessionPanel.classList).not.toContain('is-hidden');
+
+    const guidedTab = fixture.nativeElement.querySelector(
+      '#practice-tab-guiada',
+    ) as HTMLButtonElement;
+    guidedTab.click();
+    fixture.detectChanges();
+    expect(coach.exercise()?.id).toBe('algebra-1');
+  });
+
+  it('calcula la cobertura del análisis con los intentos del alias activo', () => {
+    expect(component.analysisReadiness()).toBe(0);
+    expect(component.hasJourneyData()).toBeFalse();
+
+    component.responses.set([
+      sample({ id: 1, topic: 'Álgebra', correct: false }),
+      sample({ id: 2, topic: 'Fracciones', correct: true }),
+      sample({ id: 3, topic: 'Geometría', correct: false }),
+    ]);
+    fixture.detectChanges();
+
+    expect(component.hasJourneyData()).toBeTrue();
+    expect(component.analysisReadiness()).toBeGreaterThan(0);
+    expect(component.analysisReadiness()).toBeLessThanOrEqual(100);
+    const intelligence = fixture.nativeElement.querySelector(
+      '.intelligence-card',
+    ) as HTMLElement;
+    expect(intelligence.textContent).toContain('Señales listas para analizar');
+    expect(intelligence.textContent).toContain('sin IA');
   });
 });

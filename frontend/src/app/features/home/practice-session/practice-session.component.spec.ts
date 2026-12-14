@@ -275,6 +275,13 @@ describe('PracticeSessionComponent', () => {
     expect(summary.textContent).toContain('5 de 5 aciertos');
     expect(summary.textContent).toContain('100%');
 
+    let backToPlan = false;
+    component.backToPlan.subscribe(() => (backToPlan = true));
+    const back = summary.querySelector('.button-ghost') as HTMLButtonElement;
+    expect(back.textContent).toContain('Volver al plan');
+    back.click();
+    expect(backToPlan).toBeTrue();
+
     component.restart();
     fixture.detectChanges();
 

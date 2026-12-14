@@ -43,6 +43,7 @@ export class LearningAnalyzerComponent implements OnDestroy {
 
   readonly startSession = output<string>();
   readonly assignCourse = output<Course>();
+  readonly registerPractice = output<void>();
 
   readonly scanState = signal<ScanState>('idle');
   readonly activeStep = signal(0);

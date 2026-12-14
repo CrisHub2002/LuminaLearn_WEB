@@ -110,9 +110,12 @@ describe('ReviewPlanComponent', () => {
     expect(empty.getAttribute('role')).toBe('status');
     expect(empty.textContent).toContain('Tu cola de repaso está vacía');
 
-    const link = empty.querySelector('a') as HTMLAnchorElement;
-    expect(link.textContent).toContain('Registrar mi primera práctica');
-    expect(link.getAttribute('href')).toBe('#practica');
+    let requested = false;
+    component.registerPractice.subscribe(() => (requested = true));
+    const action = empty.querySelector('button') as HTMLButtonElement;
+    expect(action.textContent).toContain('Registrar mi primera práctica');
+    action.click();
+    expect(requested).toBeTrue();
     expect(fixture.nativeElement.querySelector('.review-list')).toBeNull();
   });
 
