@@ -42,9 +42,12 @@ fc55e05 feat: agregar ruta de aprendizaje y coach simulado
 5ad5574 feat: rediseñar Lumina Learn como workspace de negocio 2.0
 0903250 merge: integrar workspace de negocio 2.0 en v2.0
 557b9f0 docs: archivar cambio workspace de negocio 2.0
+bcdc258 docs: actualizar cierre documental y presentacion 2.0
+a396945 chore: registrar evidencias de la sesion de cierre
+1a6c5e6 merge: publicar Lumina Learn 2.0 en la URL existente
 ```
 
-Rama de integración: `v2.0`, con el cierre local pendiente de publicar en `origin` al momento de escribir este registro. Ramas de funcionalidad: `feature/2.0-practice-session`, `feature/2.0-adaptive-review`, `feature/2.0-learning-journey` y `feature/2.0-workspace-redesign`. `main` y `deploy` de la v1 no se modificaron durante el desarrollo. El despliegue público de la v2 se realiza al cierre sobre la infraestructura existente y se verifica antes de actualizar el README raíz.
+Rama de integración: `v2.0`, publicada en `origin`. Ramas de funcionalidad: `feature/2.0-practice-session`, `feature/2.0-adaptive-review`, `feature/2.0-learning-journey` y `feature/2.0-workspace-redesign`. `main` no se modificó. `deploy` se actualizó al cierre con autorización explícita para publicar la v2.0 en la URL existente; el merge `1a6c5e6` se verificó el 16 de diciembre de 2026 en Netlify y Render. La v1 queda respaldada por la rama `backup/v1-deploy` y la etiqueta `v1-public-deploy`, publicadas en `origin`.
 
 ## Revisión del orquestador
 

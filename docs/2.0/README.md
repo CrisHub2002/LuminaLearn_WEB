@@ -1,6 +1,6 @@
 # Lumina Learn 2.0
 
-Esta carpeta reúne la documentación, las evidencias y la presentación de la fase 2.0. La explicación general de la v1 se conserva en `main` y `deploy`; esta fase documenta la evolución multiagente sin reescribirla.
+Esta carpeta reúne la documentación, las evidencias y la presentación de la fase 2.0. La explicación general de la v1 se conserva en `main` y en el historial de Git; `deploy` publica la v2.0 desde el 16 de diciembre de 2026.
 
 ## Contenido
 
@@ -17,7 +17,7 @@ Esta carpeta reúne la documentación, las evidencias y la presentación de la f
 - **Pruebas:** 119/119 de frontend y 21/21 de backend.
 - **Build:** `ng build` correcto.
 - **Demo local verificada:** frontend en `http://127.0.0.1:4200`; los flujos 1–3 usaron backend Spring Boot y PostgreSQL real.
-- **Demo pública:** se publica al cierre sobre la infraestructura existente. Hasta completar el despliegue, la URL pública del README raíz corresponde a la v1.
+- **Demo pública:** <https://lumina-learn-web.netlify.app/> y API en <https://lumina-learn-api.onrender.com/api>, verificadas el 16 de diciembre de 2026 sobre la rama `deploy`.
 
 ## Cambios y specs
 
@@ -45,7 +45,7 @@ Resultado: **4/4 specs válidas**.
 | 3. Skills de los agentes | `luminalearn-backend`, `luminalearn-db`, `luminalearn-frontend`, `luminalearn-qa` y `luminalearn-docs`; uso real en la presentación. | Completo |
 | 4. Instalación y configuración de OpenSpec | CLI 2.3.0, `openspec init`, `openspec/config.yaml`, estructura de `specs/` y `changes/`, validación estricta. | Completo |
 | 5. Integración con los agentes | Cuatro cambios con proposal, specs, design, tasks, rama y QA; archivados y validados. | Completo |
-| 6. Mejoras de la aplicación | Sesión adaptativa, cola priorizada, ruta, coach simulado y workspace; 119/21 pruebas y build. | Completo; despliegue en cierre |
+| 6. Mejoras de la aplicación | Sesión adaptativa, cola priorizada, ruta, coach simulado y workspace; 119/21 pruebas, build y demo pública verificada. | Completo |
 | 7. Documentación y evidencias | README raíz, este índice, presentación actualizada, `05-app/` y `06-documentacion/`. | Completo |
 | 8. Autonomía y comprensión | Decisiones de diseño, hallazgo D1, correcciones, límites y siguiente paso en specs y slides 11–15. | Completo |
 
@@ -66,7 +66,7 @@ El detalle de coordinación y las capturas están en [`evidencias/01-orquestador
 1. **Sesión de práctica adaptativa:** capturas `sesion-01` a `sesion-05`, informe de QA y contrato `sessionId`.
 2. **Plan de repaso adaptativo:** capturas `repaso-01` a `repaso-04`, cola priorizada y recálculo tras practicar.
 
-La evidencia de los dos flujos está en [`evidencias/05-app/README.md`](evidencias/05-app/README.md). El workspace final se documenta en el mismo README, con once capturas adicionales.
+La evidencia de los dos flujos está en [`evidencias/05-app/README.md`](evidencias/05-app/README.md). El workspace final se documenta en el mismo README, con once capturas adicionales y tres capturas del despliegue público.
 
 ## Verificación final
 
@@ -85,7 +85,7 @@ Los informes completos están en [`evidencias/04-qa/`](evidencias/04-qa/) y el c
 - Las capturas del workspace se tomaron con una API local de fixtures deterministas porque el backend no estaba disponible en esa sesión; la interfaz y el contrato HTTP son los mismos.
 - Las capturas del workspace son anteriores a los últimos ajustes de contraste; la estructura visual y los flujos son los mismos y el ajuste está medido en el README de `05-app`.
 - La accesibilidad se comprobó con Chrome Headless y análisis DOM/ARIA; no se ejecutó un lector de pantalla.
-- El despliegue público se completa al cierre sobre la infraestructura existente. No se afirma una URL nueva antes de verificar el servicio.
+- El despliegue público se verificó el 16 de diciembre de 2026 en la infraestructura existente. La API aplicó Flyway V3 sobre la base pública y conserva `session_id` nullable en los registros anteriores.
 
 ## Reproducción
 

@@ -45,8 +45,9 @@ Frontend:  npx ng test --watch=false ............... 119/119
 Frontend:  npx ng build ............................ BUILD SUCCESS
 ```
 
+El despliegue público se verificó el **16 de diciembre de 2026** en <https://lumina-learn-web.netlify.app/>; la API pública respondió `UP` y el frontend se cargó con datos reales. Las capturas están en `05-app/despliegue-*.png`.
+
 ## Límites
 
-- El despliegue público se realiza después de este cierre documental; hasta verificarlo, la URL del README raíz corresponde a la v1.
 - Las capturas del workspace son anteriores al último ajuste de contraste y el flujo 4 usó fixtures deterministas; ambas limitaciones están declaradas en `05-app/README.md`.
 - El agente de documentación no ejecuta pruebas de producción ni modifica el código; su verificación es documental y de consistencia.
