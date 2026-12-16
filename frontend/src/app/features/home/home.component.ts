@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
+  OnDestroy,
   OnInit,
   computed,
   effect,
@@ -12,6 +12,12 @@ import {
 } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { concatMap, finalize, from, toArray } from 'rxjs';
+import {
+  ACTIVE_COURSE_STORAGE_KEY,
+  Course,
+  buildCourseProgress,
+  findCourse,
+} from '../../core/catalog/course-catalog';
 import { DEMO_ALIAS, DEMO_ALIASES, DEMO_RESPONSES } from '../../core/demo/demo-responses';
 import {
   DailyActivity,
@@ -28,6 +34,7 @@ import {
   buildTopicInsights,
   normalizeTopic,
 } from '../../core/insights/exercise-insights';
+import { buildReviewPlan } from '../../core/insights/review-plan';
 import { ExerciseResponse, ExerciseResponseRequest } from '../../core/models/exercise-response';
 import {
   EXERCISE_BANK,
@@ -36,22 +43,55 @@ import {
 } from '../../core/practice/exercise-bank';
 import { ExerciseResponseService } from '../../core/services/exercise-response.service';
 import { aliasWithoutEmailOrFullName } from '../../core/validators/alias.validator';
+import { LearningAnalyzerComponent } from './learning-analyzer/learning-analyzer.component';
+import { LearningPathComponent } from './learning-path/learning-path.component';
 import { PracticeCoachComponent } from './practice-coach/practice-coach.component';
+import { PracticeSessionComponent } from './practice-session/practice-session.component';
+import { ReviewPlanComponent } from './review-plan/review-plan.component';
 
 type ResponseSortOrder = 'recientes' | 'antiguas' | 'tiempo';
+type WorkspaceView = 'hoy' | 'ruta' | 'coach' | 'practica' | 'progreso' | 'historial';
+type PracticeMode = 'guiada' | 'sesion' | 'manual' | 'banco';
+
+interface WorkspaceNavItem {
+  readonly id: WorkspaceView;
+  readonly label: string;
+  readonly anchor: string;
+}
+
+interface PracticeModeItem {
+  readonly id: PracticeMode;
+  readonly label: string;
+  readonly hint: string;
+  readonly anchor: string;
+}
+
+interface WorkspaceHashTarget {
+  readonly view: WorkspaceView;
+  readonly anchor: string;
+  readonly mode?: PracticeMode;
+}
 
 @Component({
   selector: 'app-home',
-  imports: [ReactiveFormsModule, PracticeCoachComponent],
+  imports: [
+    ReactiveFormsModule,
+    LearningPathComponent,
+    LearningAnalyzerComponent,
+    PracticeCoachComponent,
+    PracticeSessionComponent,
+    ReviewPlanComponent,
+  ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HomeComponent implements OnInit {
+export class HomeComponent implements OnInit, OnDestroy {
   private readonly service = inject(ExerciseResponseService);
   private readonly formBuilder = inject(FormBuilder);
-  private readonly formSection = viewChild<ElementRef<HTMLElement>>('formSection');
   private readonly practiceCoach = viewChild(PracticeCoachComponent);
+  private readonly practiceSession = viewChild(PracticeSessionComponent);
+  private readonly learningAnalyzer = viewChild(LearningAnalyzerComponent);
   private readonly dateFormatter = new Intl.DateTimeFormat('es-MX', {
     day: '2-digit',
     month: 'short',
@@ -75,6 +115,50 @@ export class HomeComponent implements OnInit {
   readonly weeklyGoal = WEEKLY_GOAL;
   readonly bankTotal = EXERCISE_BANK.length;
   readonly year = new Date().getFullYear();
+  readonly workspaceViews: readonly WorkspaceNavItem[] = [
+    { id: 'hoy', label: 'Hoy', anchor: 'hoy' },
+    { id: 'ruta', label: 'Mi ruta', anchor: 'ruta' },
+    { id: 'coach', label: 'Coach', anchor: 'vista-coach' },
+    { id: 'practica', label: 'Práctica', anchor: 'practica-hub' },
+    { id: 'progreso', label: 'Progreso', anchor: 'progreso' },
+    { id: 'historial', label: 'Historial', anchor: 'respuestas' },
+  ];
+  readonly practiceModes: readonly PracticeModeItem[] = [
+    { id: 'guiada', label: 'Guiada', hint: 'Un reto con pista', anchor: 'practica-guiada' },
+    { id: 'sesion', label: 'Sesión de 5', hint: 'Secuencia adaptativa', anchor: 'sesion' },
+    { id: 'manual', label: 'Registro manual', hint: 'Control total', anchor: 'practica' },
+    { id: 'banco', label: 'Banco', hint: 'Explora ejercicios', anchor: 'banco' },
+  ];
+  private readonly hashTargets: Readonly<Record<string, WorkspaceHashTarget>> = {
+    hoy: { view: 'hoy', anchor: 'hoy' },
+    ruta: { view: 'ruta', anchor: 'ruta' },
+    'catalogo-rutas': { view: 'ruta', anchor: 'catalogo-rutas' },
+    coach: { view: 'coach', anchor: 'vista-coach' },
+    'vista-coach': { view: 'coach', anchor: 'vista-coach' },
+    'practica-hub': { view: 'practica', anchor: 'practica-hub' },
+    practica: { view: 'practica', mode: 'manual', anchor: 'practica' },
+    'practica-guiada': { view: 'practica', mode: 'guiada', anchor: 'practica-guiada' },
+    sesion: { view: 'practica', mode: 'sesion', anchor: 'sesion' },
+    banco: { view: 'practica', mode: 'banco', anchor: 'banco' },
+    progreso: { view: 'progreso', anchor: 'progreso' },
+    respuestas: { view: 'historial', anchor: 'respuestas' },
+  };
+  private readonly hashChangeHandler = (): void => this.syncViewFromHash(true);
+  private hashListenerAttached = false;
+  readonly activeView = signal<WorkspaceView>('hoy');
+  readonly practiceMode = signal<PracticeMode>('guiada');
+  readonly activeViewLabel = computed(
+    () => this.workspaceViews.find((view) => view.id === this.activeView())?.label ?? 'Hoy',
+  );
+  readonly analysisReadiness = computed(() => {
+    const responses = this.journeyResponses().length;
+    if (responses === 0) {
+      return 0;
+    }
+    const topics = new Set(this.journeyResponses().map((response) => normalizeTopic(response.topic))).size;
+    return Math.min(100, 35 + responses * 4 + topics * 8);
+  });
+  readonly hasJourneyData = computed(() => this.journeyResponses().length > 0);
   readonly responses = signal<ExerciseResponse[]>([]);
   readonly loading = signal(true);
   readonly saving = signal(false);
@@ -82,7 +166,8 @@ export class HomeComponent implements OnInit {
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
   readonly editingId = signal<number | null>(null);
-  readonly selectedAlias = signal('todos');
+  readonly editingSessionId = signal<string | null>(null);
+  readonly selectedAlias = signal('');
   readonly lastAlias = signal('');
   readonly seeding = signal(false);
   readonly initialLoadComplete = signal(false);
@@ -92,7 +177,9 @@ export class HomeComponent implements OnInit {
   readonly sortOrder = signal<ResponseSortOrder>('recientes');
   readonly bankTopic = signal('todos');
   readonly bankDifficulty = signal<'todas' | PracticeDifficulty>('todas');
+  readonly activeCourseId = signal<string | null>(null);
 
+  readonly activeCourse = computed(() => findCourse(this.activeCourseId()));
   readonly aliases = computed(() =>
     [...new Set(this.responses().map((response) => response.alias))].sort((left, right) =>
       left.localeCompare(right, 'es'),
@@ -103,9 +190,7 @@ export class HomeComponent implements OnInit {
   );
   readonly scopedResponses = computed(() => {
     const alias = this.selectedAlias();
-    return alias === 'todos'
-      ? this.responses()
-      : this.responses().filter((response) => response.alias === alias);
+    return alias ? this.responses().filter((response) => response.alias === alias) : [];
   });
   readonly total = computed(() => this.scopedResponses().length);
   readonly correctTotal = computed(
@@ -125,9 +210,19 @@ export class HomeComponent implements OnInit {
   });
   readonly topicInsights = computed(() => buildTopicInsights(this.scopedResponses()));
   readonly recommendation = computed(() => buildRecommendation(this.topicInsights()));
-  readonly practiceAlias = computed(() =>
-    this.selectedAlias() === 'todos' ? this.lastAlias() : this.selectedAlias(),
-  );
+  readonly reviewPlan = computed(() => buildReviewPlan(this.topicInsights()));
+  readonly reviewTopics = computed(() => this.reviewPlan().map((item) => item.topic));
+  readonly practiceAlias = computed(() => this.selectedAlias() || this.preferredAlias());
+  readonly journeyResponses = computed(() => {
+    const alias = this.practiceAlias();
+    return alias
+      ? this.responses().filter((response) => response.alias === alias)
+      : [];
+  });
+  readonly activeCourseProgress = computed(() => {
+    const course = this.activeCourse();
+    return course ? buildCourseProgress(course, this.journeyResponses()) : null;
+  });
   readonly availableTopics = computed(() =>
     [...new Set(this.scopedResponses().map((response) => response.topic.trim()))]
       .filter((topic) => topic.length > 0)
@@ -227,8 +322,8 @@ export class HomeComponent implements OnInit {
         return;
       }
       const selected = this.selectedAlias();
-      if (selected !== 'todos' && !this.aliases().includes(selected)) {
-        this.selectedAlias.set('todos');
+      if (!selected || !this.aliases().includes(selected)) {
+        this.selectedAlias.set(this.preferredAlias());
       }
     });
 
@@ -250,7 +345,20 @@ export class HomeComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.restoreActiveCourse();
+    this.syncViewFromHash(false);
     this.loadResponses();
+    if (typeof window !== 'undefined' && !this.hashListenerAttached) {
+      window.addEventListener('hashchange', this.hashChangeHandler);
+      this.hashListenerAttached = true;
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (typeof window !== 'undefined' && this.hashListenerAttached) {
+      window.removeEventListener('hashchange', this.hashChangeHandler);
+      this.hashListenerAttached = false;
+    }
   }
 
   loadResponses(): void {
@@ -260,8 +368,12 @@ export class HomeComponent implements OnInit {
       .list()
       .pipe(
         finalize(() => {
+          const firstLoad = !this.initialLoadComplete();
           this.loading.set(false);
           this.initialLoadComplete.set(true);
+          if (firstLoad && typeof window !== 'undefined' && window.location.hash) {
+            this.syncViewFromHash(true);
+          }
         }),
       )
       .subscribe({
@@ -274,6 +386,10 @@ export class HomeComponent implements OnInit {
             if (preferred) {
               this.lastAlias.set(preferred.alias);
             }
+          }
+          const selected = this.selectedAlias();
+          if (!selected || !this.aliases().includes(selected)) {
+            this.selectedAlias.set(this.preferredAlias());
           }
         },
         error: (error: unknown) =>
@@ -302,6 +418,7 @@ export class HomeComponent implements OnInit {
     operation.pipe(finalize(() => this.saving.set(false))).subscribe({
       next: () => {
         this.lastAlias.set(request.alias);
+        this.selectedAlias.set(request.alias);
         this.notice.set(
           id === null
             ? 'Práctica registrada. Tus indicadores ya están actualizados.'
@@ -317,13 +434,83 @@ export class HomeComponent implements OnInit {
 
   onPracticeSaved(alias: string): void {
     this.lastAlias.set(alias);
+    this.selectedAlias.set(alias);
     this.notice.set('Práctica guiada registrada. Tu plan y tus indicadores se actualizaron.');
     this.loadResponses();
+  }
+
+  onSessionSaved(alias: string): void {
+    this.lastAlias.set(alias);
+    this.selectedAlias.set(alias);
+    this.notice.set('Intento de la sesión guardado. Tu plan y tus indicadores se actualizaron.');
+    this.loadResponses();
+  }
+
+  onReviewPractice(topic: string): void {
+    this.startPracticeSession(topic);
+    this.openPractice('sesion');
+  }
+
+  onCoursePractice(topic: string): void {
+    this.startPracticeSession(topic);
+    this.openPractice('sesion');
+  }
+
+  onCoachSession(topic: string): void {
+    this.startPracticeSession(topic);
+    this.openPractice('sesion');
+  }
+
+  assignCourse(course: Course): void {
+    this.activeCourseId.set(course.id);
+    try {
+      localStorage.setItem(ACTIVE_COURSE_STORAGE_KEY, course.id);
+    } catch {
+      // El navegador puede bloquear el almacenamiento; la ruta sigue activa en esta sesión.
+    }
+    this.notice.set(
+      `Ruta "${course.name}" asignada. Tu avance se calculará con el alias visible.`,
+    );
+  }
+
+  openView(view: WorkspaceView, anchor: string, event?: Event): void {
+    event?.preventDefault();
+    this.activeView.set(view);
+    this.updateHash(anchor);
+    this.scheduleScroll(anchor);
+  }
+
+  openPractice(mode: PracticeMode, event?: Event): void {
+    event?.preventDefault();
+    const target = this.practiceModes.find((item) => item.id === mode)?.anchor ?? 'practica-hub';
+    this.activeView.set('practica');
+    this.practiceMode.set(mode);
+    this.updateHash(target);
+    this.scheduleScroll(target);
+  }
+
+  setPracticeMode(mode: PracticeMode): void {
+    this.practiceMode.set(mode);
+    const target = this.practiceModes.find((item) => item.id === mode)?.anchor ?? 'practica-hub';
+    this.updateHash(target);
+  }
+
+  openCoachAnalysis(): void {
+    if (!this.hasJourneyData()) {
+      return;
+    }
+    this.activeView.set('coach');
+    this.updateHash('vista-coach');
+    this.scheduleScroll('vista-coach');
+    setTimeout(() => this.learningAnalyzer()?.runAnalysis(), 120);
   }
 
   onAliasChange(event: Event): void {
     const select = event.target as HTMLSelectElement;
     this.selectedAlias.set(select.value);
+    if (select.value) {
+      this.lastAlias.set(select.value);
+    }
   }
 
   onSearch(event: Event): void {
@@ -374,8 +561,8 @@ export class HomeComponent implements OnInit {
   }
 
   practiceFromBank(exercise: PracticeExercise): void {
+    this.openPractice('guiada');
     this.practiceCoach()?.startExercise(exercise);
-    document.getElementById('practica-guiada')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   exportCsv(): void {
@@ -440,7 +627,7 @@ export class HomeComponent implements OnInit {
       )
       .subscribe({
         next: () => {
-          this.selectedAlias.set('todos');
+          this.selectedAlias.set(DEMO_ALIAS);
           this.lastAlias.set(DEMO_ALIAS);
           this.notice.set('21 prácticas de ejemplo cargadas. Explora el plan y el progreso por tema.');
           this.loadResponses();
@@ -455,6 +642,7 @@ export class HomeComponent implements OnInit {
 
   edit(response: ExerciseResponse): void {
     this.editingId.set(response.id);
+    this.editingSessionId.set(response.sessionId);
     this.form.reset({
       alias: response.alias,
       topic: response.topic,
@@ -468,7 +656,7 @@ export class HomeComponent implements OnInit {
     });
     this.error.set(null);
     this.notice.set(null);
-    this.formSection()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.openPractice('manual');
   }
 
   cancelEdit(): void {
@@ -557,6 +745,67 @@ export class HomeComponent implements OnInit {
     }
   }
 
+  private startPracticeSession(topic: string): void {
+    this.practiceSession()?.start(topic, this.practiceAlias());
+  }
+
+  private preferredAlias(): string {
+    const aliases = this.aliases();
+    const last = this.lastAlias();
+    if (last && aliases.includes(last)) {
+      return last;
+    }
+    return DEMO_ALIASES.find((alias) => aliases.includes(alias)) ?? aliases[0] ?? '';
+  }
+
+  private syncViewFromHash(scroll: boolean): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const hash = window.location.hash.replace(/^#/, '').trim();
+    const target = this.hashTargets[hash];
+    if (!target) {
+      return;
+    }
+    this.activeView.set(target.view);
+    if (target.mode) {
+      this.practiceMode.set(target.mode);
+    }
+    if (scroll) {
+      this.scheduleScroll(target.anchor);
+    }
+  }
+
+  private updateHash(anchor: string): void {
+    if (typeof window === 'undefined' || !anchor || window.location.hash === `#${anchor}`) {
+      return;
+    }
+    try {
+      window.history.replaceState(null, '', `#${anchor}`);
+    } catch {
+      // La navegación por vistas sigue funcionando aunque el navegador bloquee el historial.
+    }
+  }
+
+  private scheduleScroll(anchor: string): void {
+    setTimeout(() => {
+      document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 0);
+  }
+
+  private restoreActiveCourse(): void {
+    try {
+      const stored = localStorage.getItem(ACTIVE_COURSE_STORAGE_KEY);
+      if (stored && findCourse(stored)) {
+        this.activeCourseId.set(stored);
+      } else if (stored) {
+        localStorage.removeItem(ACTIVE_COURSE_STORAGE_KEY);
+      }
+    } catch {
+      // La app funciona sin persistencia si el navegador bloquea localStorage.
+    }
+  }
+
   private bankKey(topic: string, statement: string): string {
     return `${normalizeTopic(topic)}|${normalizeTopic(statement)}`;
   }
@@ -573,11 +822,13 @@ export class HomeComponent implements OnInit {
       masteredTopics: value.masteredTopics.trim() || null,
       learningStyle: value.learningStyle.trim() || null,
       correct: value.correct,
+      sessionId: this.editingSessionId(),
     };
   }
 
   private resetForm(): void {
     this.editingId.set(null);
+    this.editingSessionId.set(null);
     this.form.reset(this.emptyForm);
   }
 

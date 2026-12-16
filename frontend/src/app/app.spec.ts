@@ -34,8 +34,8 @@ describe('App', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render the landing headline', () => {
+  it('should render the workspace headline', () => {
     const title = fixture.nativeElement.querySelector('h1') as HTMLElement | null;
-    expect(title?.textContent).toContain('Aprende de cada intento');
+    expect(title?.textContent).toContain('Tu siguiente paso ya está listo');
   });
 });

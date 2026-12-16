@@ -17,6 +17,7 @@ function response(overrides: Partial<ExerciseResponse> = {}): ExerciseResponse {
     masteredTopics: null,
     learningStyle: null,
     correct: true,
+    sessionId: null,
     createdAt: new Date(2026, 11, 3, 10).toISOString(),
     ...overrides,
   };

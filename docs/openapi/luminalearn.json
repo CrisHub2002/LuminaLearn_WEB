@@ -141,8 +141,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "201": {
+            "description": "Created",
             "content": {
               "*/*": {
                 "schema": {
@@ -165,6 +165,14 @@
             "maxLength": 40,
             "minLength": 0,
             "pattern": "^(?:\\s*|[^\\s@]+)$"
+          },
+          "sessionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 36,
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
           },
           "topic": {
             "type": "string",
@@ -219,6 +227,12 @@
           },
           "alias": {
             "type": "string"
+          },
+          "sessionId": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "topic": {
             "type": "string"

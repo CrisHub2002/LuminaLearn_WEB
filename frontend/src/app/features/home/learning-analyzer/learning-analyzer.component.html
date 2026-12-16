@@ -1,0 +1,233 @@
+<section id="coach" class="section coach-section" aria-labelledby="coach-title">
+  <div class="container">
+    <div class="coach-shell" data-testid="learning-analyzer">
+      <div class="coach-copy">
+        <p class="eyebrow">
+          Coach de práctica
+          <span class="simulation-pill">Simulación determinista · sin IA</span>
+        </p>
+        <h2 id="coach-title">De tus intentos a un plan que puedes tocar</h2>
+        <p class="coach-lead">
+          El coach lee las respuestas de {{ alias() || 'tu alias activo' }}, aplica las mismas reglas
+          del plan y te muestra un foco con ejercicios concretos. La espera es parte de la
+          simulación; no hay un modelo de IA detrás.
+        </p>
+        <ul class="coach-points">
+          <li>
+            <span aria-hidden="true">01</span>
+            Detecta el tema que más necesita atención.
+          </li>
+          <li>
+            <span aria-hidden="true">02</span>
+            Explica qué señales sostienen la recomendación.
+          </li>
+          <li>
+            <span aria-hidden="true">03</span>
+            Prepara ejercicios del banco para empezar ya.
+          </li>
+        </ul>
+
+        <button
+          type="button"
+          class="button coach-run"
+          [disabled]="!canAnalyze() || scanState() === 'scanning'"
+          (click)="runAnalysis()"
+          aria-describedby="coach-simulation-note"
+        >
+          @if (scanState() === 'scanning') {
+            Analizando tu práctica…
+          } @else if (!canAnalyze()) {
+            Registra una práctica para analizar
+          } @else {
+            Analizar mi práctica
+          }
+        </button>
+        <p class="coach-note" id="coach-simulation-note">
+          La simulación no envía datos a ningún servicio externo y no genera contenido con IA.
+        </p>
+      </div>
+
+      <div class="coach-stage" aria-live="polite">
+        @if (!canAnalyze()) {
+          <div class="coach-empty" data-testid="coach-empty" role="status">
+            <span class="coach-empty-mark" aria-hidden="true">∿</span>
+            <strong>Tu análisis espera su primera señal.</strong>
+            <p>
+              Registra o completa una práctica con este alias. En cuanto exista un intento, podrás
+              ver un foco y ejercicios sugeridos.
+            </p>
+            <button type="button" class="button button-small" (click)="registerPractice.emit()">
+              Registrar una práctica
+            </button>
+          </div>
+        } @else if (scanState() === 'scanning') {
+          <div class="coach-loading" role="status" data-testid="coach-loading">
+            <div class="coach-loading-head">
+              <div>
+                <span class="coach-kicker">Analizando con reglas</span>
+                <strong>Estamos leyendo tus intentos</strong>
+              </div>
+              <span class="coach-progress-label">{{ progress() }}%</span>
+            </div>
+            <div
+              class="coach-progress"
+              role="progressbar"
+              aria-label="Progreso del análisis simulado"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-valuenow]="progress()"
+            >
+              <span [style.width.%]="progress()"></span>
+            </div>
+
+            <ol class="coach-steps">
+              @for (step of steps(); track step.label; let index = $index) {
+                <li class="coach-step" [attr.data-state]="stepState(index)">
+                  <span class="step-dot" aria-hidden="true">
+                    {{ stepState(index) === 'done' ? '✓' : index + 1 }}
+                  </span>
+                  <span class="step-copy">
+                    <strong>{{ step.label }}</strong>
+                    <small>{{ step.detail }}</small>
+                  </span>
+                  @if (stepState(index) === 'active') {
+                    <span class="step-live">leyendo</span>
+                  }
+                </li>
+              }
+            </ol>
+            <div class="coach-skeletons" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        } @else if (scanState() === 'idle') {
+          <div class="coach-idle" data-testid="coach-idle">
+            <div class="coach-idle-top">
+              <div>
+                <span class="coach-kicker">Listo para leer tus señales</span>
+                <strong>La práctica ya tiene datos suficientes</strong>
+              </div>
+              <span class="coach-ready-dot" aria-hidden="true"></span>
+            </div>
+            <p>
+              {{ responses().length }}
+              {{ responses().length === 1 ? 'intento' : 'intentos' }} en
+              {{ topicCount() }} {{ topicCount() === 1 ? 'tema' : 'temas' }}. El análisis se
+              ejecutará con reglas del plan y del banco, no con un modelo de IA.
+            </p>
+            <div class="coach-idle-preview" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div class="coach-idle-footer">
+              <span>Pulsa «Analizar mi práctica» para empezar la simulación.</span>
+              <span class="coach-idle-rule">4 etapas · resultado determinista</span>
+            </div>
+          </div>
+        } @else if (visibleAnalysis(); as result) {
+          <div class="coach-result" data-testid="coach-result">
+            <div class="coach-result-top">
+              <span class="coach-kicker">Resultado de la simulación</span>
+              <span class="coach-evidence-count">
+                {{ responses().length }}
+                {{ responses().length === 1 ? 'intento leído' : 'intentos leídos' }}
+              </span>
+            </div>
+
+            <div class="focus-card">
+              <div>
+                <span class="focus-label">Tema foco</span>
+                <h3>{{ result.focus.topic }}</h3>
+                <p class="focus-headline">{{ result.headline }}</p>
+                <p>{{ result.summary }}</p>
+              </div>
+              <div class="focus-metric">
+                <strong>{{ result.focus.successRate }}%</strong>
+                <span>aciertos</span>
+              </div>
+            </div>
+
+            <div class="analysis-meta">
+              <span>{{ result.focus.attempts }} intentos</span>
+              <span>{{ masteryLabel(result.focus.mastery) }}</span>
+              @if (result.focus.frequentError) {
+                <span>Error: {{ result.focus.frequentError }}</span>
+              }
+            </div>
+
+            <div class="evidence-panel">
+              <div class="evidence-title">
+                <span class="coach-kicker">Lo que encontró</span>
+                <span class="rule-tag">reglas, no IA</span>
+              </div>
+              <ul>
+                @for (item of result.evidence; track item) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            </div>
+
+            <div class="exercise-preview">
+              <div class="exercise-preview-head">
+                <div>
+                  <span class="coach-kicker">Ejercicios sugeridos</span>
+                  <h4>Empieza por estos retos</h4>
+                </div>
+                <span class="exercise-count">{{ result.exercises.length }} listos</span>
+              </div>
+
+              <ol>
+                @for (exercise of result.exercises; track exercise.id) {
+                  <li class="suggested-exercise">
+                    <div class="suggested-exercise-top">
+                      <span>{{ exercise.topic }}</span>
+                      <span class="difficulty-tag" [attr.data-difficulty]="exercise.difficulty">
+                        {{ difficultyLabel(exercise.difficulty) }}
+                      </span>
+                    </div>
+                    <strong>{{ exercise.statement }}</strong>
+                    <ul class="suggested-options" aria-label="Opciones del ejercicio">
+                      @for (option of exercise.options; track option; let optionIndex = $index) {
+                        <li>{{ optionLabel(exercise, optionIndex) }}</li>
+                      }
+                    </ul>
+                  </li>
+                }
+              </ol>
+            </div>
+
+            @if (result.course; as course) {
+              <div class="suggested-course">
+                <div>
+                  <span class="coach-kicker">Curso relacionado</span>
+                  <strong>{{ course.name }}</strong>
+                  <small>{{ course.tagline }}</small>
+                </div>
+                <button
+                  type="button"
+                  class="course-assign coach-assign"
+                  [disabled]="isSuggestedCourseActive(course)"
+                  (click)="requestCourseAssignment()"
+                >
+                  {{ isSuggestedCourseActive(course) ? 'Ruta activa' : 'Asignar a mi ruta' }}
+                </button>
+              </div>
+            }
+
+            <div class="coach-result-actions">
+              <button type="button" class="button coach-start" (click)="requestSession()">
+                Iniciar sesión enfocada
+              </button>
+              <button type="button" class="coach-reset" (click)="reset()">
+                Volver a analizar
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>

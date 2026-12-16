@@ -36,6 +36,41 @@ export function normalizeTopic(value: string): string {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
+function comparePracticeDates(left: string, right: string): number {
+  const leftTime = new Date(left).getTime();
+  const rightTime = new Date(right).getTime();
+  const leftValid = !Number.isNaN(leftTime);
+  const rightValid = !Number.isNaN(rightTime);
+
+  if (!leftValid && !rightValid) {
+    return 0;
+  }
+  if (!leftValid) {
+    return 1;
+  }
+  if (!rightValid) {
+    return -1;
+  }
+  return leftTime - rightTime;
+}
+
+/**
+ * Comparador determinista compartido por el plan de hoy y la cola de repaso.
+ * Orden: tasa de acierto ascendente, tendencia ascendente, intentos descendentes,
+ * tiempo medio descendente, última práctica más antigua y tema alfabético.
+ * Las fechas inválidas se colocan al final para no romper el orden.
+ */
+export function compareTopicInsights(left: TopicInsight, right: TopicInsight): number {
+  return (
+    left.successRate - right.successRate ||
+    left.trendDelta - right.trendDelta ||
+    right.attempts - left.attempts ||
+    right.averageTime - left.averageTime ||
+    comparePracticeDates(left.lastPracticedAt, right.lastPracticedAt) ||
+    left.topic.localeCompare(right.topic, 'es')
+  );
+}
+
 function chronological(left: ExerciseResponse, right: ExerciseResponse): number {
   const leftTime = new Date(left.createdAt).getTime();
   const rightTime = new Date(right.createdAt).getTime();
@@ -138,16 +173,12 @@ export function buildTopicInsights(responses: ExerciseResponse[]): TopicInsight[
         lastPracticedAt: latest.createdAt,
       };
     })
-    .sort(
-      (left, right) =>
-        left.successRate - right.successRate ||
-        right.attempts - left.attempts ||
-        left.topic.localeCompare(right.topic, 'es'),
-    );
+    .sort(compareTopicInsights);
 }
 
 export function buildRecommendation(insights: TopicInsight[]): PracticeRecommendation {
-  if (insights.length === 0) {
+  const eligible = insights.filter((insight) => insight.attempts > 0);
+  if (eligible.length === 0) {
     return {
       topic: null,
       mastery: null,
@@ -160,29 +191,23 @@ export function buildRecommendation(insights: TopicInsight[]): PracticeRecommend
     };
   }
 
-  const comparable = insights.filter((insight) => insight.attempts >= 2);
-  if (comparable.length === 0) {
-    const insight = insights[0];
-    const attemptsLabel = insight.attempts === 1 ? 'un intento' : `${insight.attempts} intentos`;
+  const comparable = eligible.filter((insight) => insight.attempts >= 2);
+  const focus = [...eligible].sort(compareTopicInsights)[0];
+  if (comparable.length === 0 || focus.attempts < 2) {
+    const attemptsLabel = focus.attempts === 1 ? 'un intento' : `${focus.attempts} intentos`;
     return {
-      topic: insight.topic,
-      mastery: insight.mastery,
-      error: insight.frequentError,
-      headline: `Confirma tu punto de partida en ${insight.topic}`,
+      topic: focus.topic,
+      mastery: focus.mastery,
+      error: focus.frequentError,
+      headline: `Confirma tu punto de partida en ${focus.topic}`,
       reason: `Solo hay ${attemptsLabel} registrado en este tema.`,
-      action: `Registra un intento más de ${insight.topic} para comparar tu avance.`,
+      action: `Registra un intento más de ${focus.topic} para comparar tu avance.`,
       target: 'Meta: completar 2 intentos en el mismo tema.',
-      tone: 'media',
+      tone: focus.successRate < 50 ? 'alta' : focus.successRate < 80 ? 'media' : 'baja',
     };
   }
 
-  const weakest = [...comparable].sort(
-    (left, right) =>
-      left.successRate - right.successRate ||
-      right.attempts - left.attempts ||
-      right.averageTime - left.averageTime ||
-      left.topic.localeCompare(right.topic, 'es'),
-  )[0];
+  const weakest = focus;
   const errorText = weakest.frequentError
     ? ` El error que más se repite es “${weakest.frequentError}”.`
     : ' Aún no registraste un error frecuente en este tema.';
@@ -207,7 +232,10 @@ export function buildRecommendation(insights: TopicInsight[]): PracticeRecommend
     topic: weakest.topic,
     mastery: weakest.mastery,
     error: weakest.frequentError,
-    headline: weakest.mastery === 'reforzar' ? `Refuerza ${weakest.topic}` : `Consolida ${weakest.topic}`,
+    headline:
+      weakest.mastery === 'reforzar'
+        ? `Refuerza ${weakest.topic}`
+        : `Consolida ${weakest.topic}`,
     reason: `${weakest.successRate}% de aciertos en ${weakest.attempts} intentos.${errorText}`,
     action: `Resuelve 2 ejercicios de ${weakest.topic} y registra el error si vuelve a aparecer.`,
     target: `Meta: llegar a ${targetRate}% en los próximos 3 intentos.`,

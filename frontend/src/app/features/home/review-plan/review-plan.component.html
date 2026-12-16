@@ -1,0 +1,83 @@
+<section class="review-plan" aria-labelledby="review-plan-title" data-testid="review-plan">
+  <header class="review-head">
+    <div>
+      <p class="eyebrow">Cola de repaso</p>
+      <h3 id="review-plan-title">Qué repasar primero</h3>
+    </div>
+    <p class="review-intro">
+      Ordenada por tasa de acierto, tendencia, intentos y tiempo. El primer tema es el que más
+      necesita tu atención hoy.
+    </p>
+  </header>
+
+  @if (visiblePlan().length === 0) {
+    <div class="review-empty" role="status" data-testid="review-plan-empty">
+      <strong>Tu cola de repaso está vacía.</strong>
+      <p>Registra tu primera práctica para que la app pueda priorizar tus temas.</p>
+      <button
+        type="button"
+        class="button button-small review-empty-action"
+        (click)="registerPractice.emit()"
+      >
+        Registrar mi primera práctica
+      </button>
+    </div>
+  } @else {
+    <ol class="review-list">
+      @for (item of visiblePlan(); track item.topic; let index = $index) {
+        <li
+          class="review-item"
+          data-testid="review-plan-item"
+          [class.is-featured]="index === 0"
+          [attr.data-priority]="item.priority"
+        >
+          <div class="review-item-head">
+            <span class="review-position">
+              <span class="review-position-number" aria-hidden="true">{{ index + 1 }}</span>
+              <span>{{
+                index === 0 ? 'Primero en tu cola' : 'Posición ' + (index + 1) + ' de ' + visiblePlan().length
+              }}</span>
+            </span>
+            <span class="review-priority" [attr.data-priority]="item.priority">
+              {{ priorityLabel(item.priority) }}
+            </span>
+          </div>
+
+          <h4>{{ item.topic }}</h4>
+          <p class="review-reason">{{ item.reason }}</p>
+
+          <dl class="review-meta">
+            <div>
+              <dt>Intentos</dt>
+              <dd>{{ item.attempts }}</dd>
+            </div>
+            <div>
+              <dt>Acierto</dt>
+              <dd>{{ item.successRate }}%</dd>
+            </div>
+            <div>
+              <dt>Tendencia</dt>
+              <dd>{{ trendLabel(item) }}</dd>
+            </div>
+            <div>
+              <dt>Dominio</dt>
+              <dd>{{ masteryLabel(item.mastery) }}</dd>
+            </div>
+          </dl>
+
+          <p class="review-action">{{ item.action }}</p>
+          <p class="review-target">{{ item.target }}</p>
+
+          <button
+            type="button"
+            class="button button-small review-start"
+            [attr.aria-label]="'Iniciar sesión de práctica de ' + item.topic"
+            (click)="requestPractice(item.topic)"
+          >
+            Iniciar sesión
+          </button>
+        </li>
+      }
+    </ol>
+  }
+</section>

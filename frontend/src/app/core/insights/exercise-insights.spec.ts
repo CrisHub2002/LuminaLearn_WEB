@@ -17,6 +17,7 @@ function sample(overrides: Partial<ExerciseResponse> = {}): ExerciseResponse {
     masteredTopics: null,
     learningStyle: null,
     correct: true,
+    sessionId: null,
     createdAt: '2026-01-01T10:00:00Z',
     ...overrides,
   };

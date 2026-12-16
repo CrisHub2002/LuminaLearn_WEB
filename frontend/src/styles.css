@@ -1,25 +1,25 @@
 :root {
-  --ink: #171c2e;
-  --ink-soft: #566077;
-  --paper: #f6f1e7;
-  --paper-deep: #ece3d3;
-  --surface: #fffdf8;
-  --line: #e2d8c7;
-  --accent: #6c5ce7;
-  --accent-deep: #4b3bc4;
-  --accent-soft: #ece8ff;
-  --mint: #0d8f74;
-  --mint-soft: #dff3ec;
-  --amber: #d7942e;
-  --amber-soft: #fbedd4;
-  --danger: #b33a34;
-  --danger-soft: #fbe7e4;
-  --radius-xl: 32px;
-  --radius-lg: 22px;
-  --radius-md: 14px;
-  --shadow-soft: 0 24px 60px rgba(33, 28, 68, 0.1);
-  --font-display: Georgia, 'Times New Roman', serif;
-  --font-body: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --ink: #111827;
+  --ink-soft: #5e6a7d;
+  --paper: #f3f5f9;
+  --paper-deep: #e8ecf3;
+  --surface: #ffffff;
+  --line: #e1e6ef;
+  --accent: #5b5bd6;
+  --accent-deep: #4442b8;
+  --accent-soft: #ecebff;
+  --mint: #0f9d8a;
+  --mint-soft: #def5f0;
+  --amber: #d18a1f;
+  --amber-soft: #fdf0d9;
+  --danger: #b93831;
+  --danger-soft: #fdecea;
+  --radius-xl: 28px;
+  --radius-lg: 20px;
+  --radius-md: 13px;
+  --shadow-soft: 0 20px 48px rgba(17, 24, 39, 0.08);
+  --font-display: 'Segoe UI Variable Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Segoe UI Variable Text', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
 }
 
 *,
@@ -40,8 +40,8 @@ body {
   color: var(--ink);
   line-height: 1.6;
   background:
-    radial-gradient(circle at 10% 2%, rgba(108, 92, 231, 0.11), transparent 32rem),
-    radial-gradient(circle at 92% 16%, rgba(13, 143, 116, 0.09), transparent 28rem),
+    radial-gradient(circle at 8% 0%, rgba(91, 91, 214, 0.09), transparent 30rem),
+    radial-gradient(circle at 96% 8%, rgba(15, 157, 138, 0.07), transparent 26rem),
     var(--paper);
   -webkit-font-smoothing: antialiased;
 }
@@ -86,7 +86,7 @@ svg {
 }
 
 :focus-visible {
-  outline: 3px solid rgba(108, 92, 231, 0.5);
+  outline: 3px solid rgba(91, 91, 214, 0.5);
   outline-offset: 2px;
 }
 
@@ -203,7 +203,7 @@ svg {
   padding: 0.78rem 0.9rem;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fffcf6;
+  background: #ffffff;
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease;
@@ -216,14 +216,14 @@ svg {
 
 .field input::placeholder,
 .field textarea::placeholder {
-  color: #9a927f;
+  color: #98a1b2;
 }
 
 .field input:focus,
 .field textarea:focus {
   border-color: var(--accent);
   outline: none;
-  box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.12);
+  box-shadow: 0 0 0 4px rgba(91, 91, 214, 0.12);
 }
 
 .field input[aria-invalid='true'],
@@ -353,5 +353,27 @@ svg {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Workspace integrations for child sections */
+.workspace-view app-learning-path .learning-path-section,
+.workspace-view app-learning-analyzer .coach-section,
+.workspace-view app-practice-coach .guided-section,
+.workspace-view app-practice-session .session-section {
+  padding: 0;
+}
+
+.workspace-view app-learning-path .container,
+.workspace-view app-learning-analyzer .container,
+.workspace-view app-practice-coach .container,
+.workspace-view app-practice-session .container {
+  width: 100%;
+  max-width: none;
+}
+
+@media (max-width: 980px) {
+  html {
+    scroll-padding-top: 160px;
   }
 }
