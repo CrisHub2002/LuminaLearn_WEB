@@ -10,7 +10,8 @@ docs/2.0/evidencias/
 ├── 02-backend/       # Migración, API, pruebas y OpenAPI
 ├── 03-frontend/      # Sesión, plan, componentes y pruebas
 ├── 04-qa/            # Veredicto, regresión y hallazgos
-└── 05-app/           # Capturas reales de los dos flujos
+├── 05-app/           # Capturas reales de los dos flujos y del workspace
+└── 06-documentacion/ # Cierre documental y matriz de la rúbrica
 ```
 
 ## Convención de nombres
@@ -35,6 +36,7 @@ Cada captura debe ir acompañada de una nota en el `README.md` de su carpeta con
 
 ## Verificación
 
-- Los resultados de `mvn test`, `ng test` y `ng build` se registran en `04-qa/`.
+- Los resultados de `mvn test`, `ng test` y `ng build` se registran en `04-qa/` y en `05-app/`.
 - Las capturas de la app se toman de la aplicación en ejecución.
+- La presentación y el índice de la fase se alinean con la evidencia en `06-documentacion/`.
 - No se incluyen contraseñas, tokens, cadenas de conexión ni datos personales.

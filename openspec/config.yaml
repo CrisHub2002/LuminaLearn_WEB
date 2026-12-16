@@ -9,7 +9,7 @@ context: |
   El frontend calcula indicadores y recomendaciones deterministas; no usa IA en runtime.
   El backend expone un CRUD de respuestas de práctica y PostgreSQL se controla con Flyway.
   La integración se hace en la rama v2.0; cada función nace en feature/2.0-*.
-  El sistema multiagente está formado por orquestador, backend, frontend y qa.
+  El sistema multiagente está formado por orquestador, backend, frontend, qa y docs.
   Los cambios deben ser verificables con pruebas, build y evidencias en docs/2.0/evidencias.
 
 rules:

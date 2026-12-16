@@ -10,6 +10,7 @@ Verificación independiente del agente QA y hallazgos reales de Lumina Learn 2.0
 | `verificacion-repaso.md` | Feature 2: cola de repaso, orden, coherencia y responsive. |
 | `verificacion-integracion.md` | Integración real con PostgreSQL, Flyway, API y app en ejecución. |
 | `verificacion-learning-journey.md` | Feature 3: ruta de aprendizaje, coach simulado y sesión contextual. |
+| `../05-app/README.md` | Feature 4 y cierre: workspace de negocio, enlaces profundos, CTAs, contraste y regresión final. |
 
 ## Capturas de las sesiones de agentes
 
@@ -34,7 +35,9 @@ Verificación independiente del agente QA y hallazgos reales de Lumina Learn 2.0
 - Feature 1: **APROBADO**.
 - Feature 2: **APROBADO** tras corregir D1 y revalidar.
 - Feature 3: **APROBADO CON OBSERVACIONES CERRADAS**; detalle en `verificacion-learning-journey.md`.
+- Feature 4 / workspace: **PASS** en la segunda revisión independiente; detalle en `../05-app/README.md`.
 - Integración real: **APROBADO**; detalle en `verificacion-integracion.md`.
+- Verificación final: **119/119 frontend, 21/21 backend, build correcto y 4/4 specs OpenSpec válidas**.
 
 ## Limitaciones documentadas por QA
 
@@ -42,4 +45,6 @@ Verificación independiente del agente QA y hallazgos reales de Lumina Learn 2.0
 - La comprobación de accesibilidad usó Chrome Headless y análisis DOM/ARIA; no se ejecutó un lector de pantalla.
 - El valor por defecto de la contraseña del datasource fue retirado después de la verificación; ver `02-backend/nota-seguridad-datasource.md`.
 - En la feature 3 las capturas se revisaron por metadatos, dimensiones y coherencia con la app; el orquestador completó la inspección visual individual de las 9 capturas antes de cerrar la presentación.
+- Las capturas del workspace son anteriores a los últimos ajustes de contraste; la estructura se mantiene y el contraste final está medido en `05-app/README.md`.
+- El flujo del workspace se verificó con fixtures deterministas, no con PostgreSQL real; la integración del backend ya estaba cubierta por los flujos 1–3.
 - El despliegue público corresponde al cierre de la fase.

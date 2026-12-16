@@ -2,9 +2,11 @@
 
 MVP web educativo para registrar respuestas de práctica, consultar indicadores y demostrar un flujo completo entre Angular, Spring Boot y PostgreSQL.
 
-- **Demo pública:** [lumina-learn-web.netlify.app](https://lumina-learn-web.netlify.app)
-- **API:** [lumina-learn-api.onrender.com](https://lumina-learn-api.onrender.com)
-- **Estado:** frontend en Netlify, backend y PostgreSQL en Render.
+> **Rama `v2.0` — Lumina Learn 2.0:** añade sesión adaptativa, cola de repaso priorizada, ruta de cursos, coach simulado y workspace de negocio con cinco agentes. La documentación y las evidencias están en [`docs/2.0/README.md`](docs/2.0/README.md). La demo pública actual corresponde a la v1; la v2 se despliega al cierre sobre la infraestructura existente.
+
+- **Demo pública (v1):** [lumina-learn-web.netlify.app](https://lumina-learn-web.netlify.app)
+- **API (v1):** [lumina-learn-api.onrender.com](https://lumina-learn-api.onrender.com)
+- **Estado de la v1:** frontend en Netlify, backend y PostgreSQL en Render.
 
 ![Landing y panel de Lumina Learn](capturas/revision-landing-desktop.png)
 
@@ -26,11 +28,24 @@ Incluye:
 - Carga de 21 prácticas de ejemplo desde la interfaz o la API; los datos incluyen tres perfiles: `luna_42`, `mateo_07` y `sofia_19`.
 - Healthchecks de PostgreSQL, backend y frontend con Docker Compose.
 - Documentación OpenAPI/Swagger.
-- Configuración de OpenCode con 3 skills, 3 plugins y MCPs de desarrollo.
+- Configuración de OpenCode con 5 skills de proyecto, 3 plugins y MCPs de desarrollo.
 
-La lógica de diagnóstico y recomendación es simulada y determinista: se calcula en el frontend a partir de los campos que ya existen. No se modificó el contrato de la API.
+La lógica de diagnóstico y recomendación es simulada y determinista: se calcula en el frontend a partir de los campos registrados. La v2 añadió `sessionId` al contrato de la API y mantiene la ausencia de IA real en runtime.
 
 Fuera de alcance: login, roles, pagos, analítica avanzada e IA real dentro de la aplicación.
+
+## Fase 2.0
+
+La rama `v2.0` incorpora:
+
+- sesión adaptativa de cinco ejercicios con `sessionId`;
+- cola de repaso priorizada y coherente con la recomendación de Hoy;
+- ruta de cuatro cursos, progreso por alias y coach de análisis simulado;
+- workspace de negocio con las vistas Hoy, Mi ruta, Coach IA, Práctica, Progreso e Historial;
+- pruebas de frontend 119/119, backend 21/21 y build correcto;
+- cuatro cambios OpenSpec archivados y cuatro specs principales validadas.
+
+El detalle, las capturas y la matriz de la rúbrica están en [`docs/2.0/README.md`](docs/2.0/README.md).
 
 ## Capturas de la demo
 
@@ -219,13 +234,13 @@ cd frontend
 npx ng test --watch=false --browsers=ChromeHeadless
 ```
 
-Resultados de referencia: 12 pruebas de backend y 31 pruebas de frontend. Las pruebas del frontend cubren CRUD, indicadores, diagnóstico, plan, filtro por alias, resumen semanal, filtros del historial, CSV, banco de ejercicios, carga de demo y práctica guiada.
+Resultados de referencia de la v2.0: **21 pruebas de backend y 119 pruebas de frontend**, con build correcto. Las pruebas del frontend cubren CRUD, indicadores, diagnóstico, plan, filtro por alias, resumen semanal, filtros del historial, CSV, banco de ejercicios, práctica guiada, sesión adaptativa, cola de repaso, ruta, coach simulado y workspace.
 
 ## OpenCode
 
 El proyecto incluye:
 
-- Skills: `luminalearn-backend`, `luminalearn-db`, `luminalearn-frontend`.
+- Skills: `luminalearn-backend`, `luminalearn-db`, `luminalearn-frontend`, `luminalearn-qa`, `luminalearn-docs`.
 - Plugins: `luminalearn-evidence`, `luminalearn-guard`, `luminalearn-quality`.
 - MCPs locales: `postgres`, `openapi` y `angular-cli`.
 

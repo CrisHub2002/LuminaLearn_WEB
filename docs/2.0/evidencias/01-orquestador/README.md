@@ -16,15 +16,18 @@ La captura superior es la interfaz real de OpenCode con la sesión principal `se
 | QA de sesión y revalidación | `qa` | `ses_d997d2054ffebhCY5IuWNmFWDv`, `ses_d967989d3ffe1cgVZCpgz6rp5g` | Informe `verificacion-sesion.md`, veredicto APROBADO. |
 | QA de cola de repaso | `qa` | `ses_d965bb89fffeqRgtIqx1r2O66O` | Informe `verificacion-repaso.md`, D1 y revalidación APROBADA. |
 | QA de integración real | `qa` | `ses_d9643de57ffeRIJGrY8lNiEV03` | Informe `verificacion-integracion.md`. |
+| Cierre documental | `docs` | Intervención registrada en `06-documentacion/README.md` | README raíz, índice 2.0, presentación y matriz de rúbrica. |
 
-Las capturas de las sesiones hijas están en `02-backend/`, `03-frontend/` y `04-qa/`. Todas muestran el título de la sesión hija bajo la sesión principal del orquestador.
+Las capturas de las sesiones hijas están en `02-backend/`, `03-frontend/` y `04-qa/`. Todas muestran el título de la sesión hija bajo la sesión principal del orquestador. El cierre documental se verifica por los archivos actualizados y su registro, sin inventar una captura de sesión.
 
 ## Cambios OpenSpec
 
-- `add-practice-session`: nueva funcionalidad de sesión adaptativa de cinco ejercicios.
-- `improve-adaptive-review`: mejora significativa del plan de repaso con cola priorizada.
+- `add-practice-session`: nueva funcionalidad de sesión adaptativa de cinco ejercicios (15 tareas).
+- `improve-adaptive-review`: mejora significativa del plan de repaso con cola priorizada (14 tareas).
+- `add-learning-journey`: ruta de cursos y coach simulado (17 tareas).
+- `redesign-business-workspace`: workspace de negocio con seis vistas (23 tareas).
 
-Ambos cambios se validaron con `openspec validate <cambio> --strict` antes de implementar. Tras la verificación de QA se marcaron las 29 tareas y se archivaron como `2026-12-12-add-practice-session` y `2026-12-12-improve-adaptive-review`; las specs principales quedaron en `openspec/specs/` y `openspec validate --all --strict` devolvió 2 specs válidas.
+Los cuatro cambios se validaron con `openspec validate <cambio> --strict` antes de implementar y al cerrar. Tras la verificación de QA se marcaron las 69 tareas y se archivaron; las specs principales quedaron en `openspec/specs/` y `openspec validate --specs --strict` devolvió 4 specs válidas.
 
 ## Ramas y commits
 
@@ -34,11 +37,14 @@ Ambos cambios se validaron con `openspec validate <cambio> --strict` antes de im
 26df4f4 merge: integrar sesión de práctica adaptativa en v2.0
 587f2da feat: agregar cola de repaso adaptativa priorizada
 9d35a54 merge: integrar cola de repaso adaptativa en v2.0
-85c6aae fix: retirar contraseña por defecto del datasource
-5d7dddb docs: archivar OpenSpec y cerrar evidencias de la v2.0
+fc55e05 feat: agregar ruta de aprendizaje y coach simulado
+5b4f28c merge: integrar ruta de aprendizaje y coach simulado en v2.0
+5ad5574 feat: rediseñar Lumina Learn como workspace de negocio 2.0
+0903250 merge: integrar workspace de negocio 2.0 en v2.0
+557b9f0 docs: archivar cambio workspace de negocio 2.0
 ```
 
-Rama de integración: `v2.0`, publicada en `origin`. Ramas de funcionalidad: `feature/2.0-practice-session` y `feature/2.0-adaptive-review`. `main` y `deploy` de la v1 no se modificaron. El despliegue público de la v2 no se ejecutó por falta de una sesión autenticada de Netlify/Render; se documenta como pendiente en `docs/2.0/README.md`.
+Rama de integración: `v2.0`, con el cierre local pendiente de publicar en `origin` al momento de escribir este registro. Ramas de funcionalidad: `feature/2.0-practice-session`, `feature/2.0-adaptive-review`, `feature/2.0-learning-journey` y `feature/2.0-workspace-redesign`. `main` y `deploy` de la v1 no se modificaron durante el desarrollo. El despliegue público de la v2 se realiza al cierre sobre la infraestructura existente y se verifica antes de actualizar el README raíz.
 
 ## Revisión del orquestador
 

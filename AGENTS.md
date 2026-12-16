@@ -106,6 +106,7 @@ openspec archive "<cambio>"
 | `backend` | API, JPA, Flyway, OpenAPI y pruebas de backend | `luminalearn-backend`, `luminalearn-db` | `backend/**`, `docs/openapi/**`, tareas OpenSpec |
 | `frontend` | Componentes, sesión, plan, UI y pruebas de frontend | `luminalearn-frontend` | `frontend/**`, tareas OpenSpec |
 | `qa` | Pruebas cruzadas, regresión, accesibilidad, seguridad y evidencias | `luminalearn-qa` | pruebas, evidencias y tareas OpenSpec |
+| `docs` | Documentación, presentación, evidencias y consistencia con la rúbrica | `luminalearn-docs` | `docs/2.0/**`, `README.md`, tareas OpenSpec |
 
 Reglas de coordinación:
 
@@ -115,6 +116,7 @@ Reglas de coordinación:
 4. Cada tarea completada se marca en `tasks.md`; no se marca una tarea parcial.
 5. El QA no implementa producción: verifica, documenta hallazgos y actualiza evidencias.
 6. El orquestador revisa el diff, ejecuta la verificación final y archiva el cambio.
+7. El agente `docs` no implementa producción: mantiene `README.md`, la presentación y las evidencias alineados con las specs y la rúbrica.
 
 ## 8. Flujo OpenSpec
 
