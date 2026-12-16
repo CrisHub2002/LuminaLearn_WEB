@@ -10,6 +10,8 @@ verificó con fixtures:
 - **Flujo 4 (14 de diciembre):** frontend Angular en `http://127.0.0.1:4200` con una API local de
   fixtures deterministas que reproduce el mismo contrato HTTP. El backend real no estaba disponible
   en esa sesión; las capturas validan la interfaz del workspace, no una consulta a PostgreSQL.
+- **Despliegue público (16 de diciembre):** frontend en Netlify y backend en Render, con la API y la
+  base de datos públicas. Las capturas `despliegue-*.png` validan el sitio publicado.
 - Capturas tomadas con Playwright y Chrome Headless 159.
 
 ## Flujo 1: sesión de práctica adaptativa
@@ -75,6 +77,9 @@ fue `luna_42`, con **7 intentos** registrados.
 | `workspace-09-historial.png` | Historial del alias activo: 7 respuestas, filtros, edición y eliminación. |
 | `workspace-10-movil-hoy.png` | Móvil: las seis vistas caben en dos filas, el topbar se apila y el dashboard no desborda en horizontal. |
 | `workspace-11-movil-practica.png` | Móvil: hub de práctica apilado, tabs visibles y contenido a una columna. |
+| `despliegue-01-hoy.png` | Sitio público: Hoy con el alias `sofia_19`, 7 prácticas y datos reales de la API de Render. |
+| `despliegue-02-progreso.png` | Sitio público: Progreso con la cola de repaso y el detalle por tema del alias activo. |
+| `despliegue-03-coach.png` | Sitio público: Coach IA con el análisis determinista listo para ejecutar. |
 
 Observaciones del flujo:
 
@@ -139,6 +144,23 @@ coach sin recursos de red adicionales. Las observaciones restantes son de severi
 presupuesto de estilos se elevó de forma deliberada para el CSS del workspace y las capturas
 conservan la estructura previa a los ajustes de contraste.
 
+## Despliegue público verificado
+
+El **16 de diciembre de 2026** se publicó la rama `deploy` con el merge de `v2.0` (`1a6c5e6`).
+Netlify reconstruyó el frontend y Render reconstruyó la API desde la misma rama:
+
+- **Frontend:** <https://lumina-learn-web.netlify.app/> — título `Lumina Learn | Ruta, práctica y coach simulado`.
+- **API:** <https://lumina-learn-api.onrender.com/api> — health `UP`.
+- **Verificación HTTP:** `GET /api/exercise-responses` devolvió **200** con **21 registros** de
+  `luna_42`, `mateo_07` y `sofia_19`; los registros heredados muestran `sessionId: null`.
+- **Verificación en navegador:** Playwright cargó el sitio sin errores de consola, seleccionó
+  `sofia_19`, mostró **7 prácticas** y abrió las vistas `#progreso` y `#coach`.
+- **Capturas:** `despliegue-01-hoy.png`, `despliegue-02-progreso.png` y `despliegue-03-coach.png`.
+
+La migración Flyway V3 se aplicó sobre la base pública: la columna `session_id` existe y continúa
+siendo nullable para los intentos anteriores. No se modificaron `main` ni la etiqueta de respaldo de
+la v1.
+
 ## Pruebas y build de la entrega
 
 ```text
@@ -154,7 +176,7 @@ OpenSpec: openspec validate redesign-business-workspace --strict ... válido
 - Las capturas del flujo 4 se tomaron con una API local de fixtures deterministas, no contra PostgreSQL, porque el backend no estaba disponible en esa sesión. La interfaz y el contrato HTTP son los mismos; la integración está cubierta por las pruebas de frontend y backend.
 - El coach es una **simulación determinista**: la espera es visual y las recomendaciones se calculan con reglas locales. No hay IA, modelo, tokens ni llamadas a un proveedor externo.
 - La ruta activa se guarda en el navegador, no en el backend; no contiene datos personales y puede perderse al limpiar el almacenamiento.
-- El despliegue público de la v2.0 se realiza al final del proyecto; estas capturas son de la ejecución local.
+- Las capturas de los flujos 1 a 4 son de la ejecución local; las capturas `despliegue-*.png` son del sitio público verificado el 16 de diciembre de 2026. El flujo 4 usó fixtures y el despliegue usa la API real.
 - Las capturas móviles se tomaron con un viewport de 390 px; no se ejecutó un dispositivo físico.
 - La accesibilidad se comprobó con DOM/ARIA y navegación por teclado básica; no se ejecutó un lector de pantalla.
 

@@ -116,4 +116,4 @@ BUILD SUCCESS
 ## Limitaciones
 
 - PostgreSQL 17 local en lugar del PostgreSQL 16 del compose de Docker; el motor es compatible y el esquema se aplicó desde cero.
-- La base de evidencias es local; el despliegue público se realizará al cerrar la fase.
+- La base de evidencias es local; el despliegue público se verificó el 16 de diciembre de 2026. Flyway aplicó V3 sobre la base de Render y la API pública devolvió `sessionId` en los registros, con `null` en los heredados.

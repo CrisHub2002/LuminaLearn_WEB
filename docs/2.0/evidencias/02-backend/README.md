@@ -26,4 +26,4 @@ Verificación real del backend de Lumina Learn 2.0, realizada el **12 de diciemb
 ## Limitaciones
 
 - La ejecución local usó PostgreSQL 17; el compose del proyecto declara PostgreSQL 16.
-- El despliegue público de la v2.0 se hace al final; no forma parte de esta captura.
+- La captura es de la ejecución local. El despliegue público se verificó el 16 de diciembre de 2026: Flyway aplicó V3 y `GET /api/exercise-responses` devolvió `sessionId` en los 21 registros, con `null` en los heredados.

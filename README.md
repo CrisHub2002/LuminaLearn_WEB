@@ -2,11 +2,11 @@
 
 MVP web educativo para registrar respuestas de práctica, consultar indicadores y demostrar un flujo completo entre Angular, Spring Boot y PostgreSQL.
 
-> **Rama `v2.0` — Lumina Learn 2.0:** añade sesión adaptativa, cola de repaso priorizada, ruta de cursos, coach simulado y workspace de negocio con cinco agentes. La documentación y las evidencias están en [`docs/2.0/README.md`](docs/2.0/README.md). La demo pública actual corresponde a la v1; la v2 se despliega al cierre sobre la infraestructura existente.
+> **Rama `v2.0` — Lumina Learn 2.0:** añade sesión adaptativa, cola de repaso priorizada, ruta de cursos, coach simulado y workspace de negocio con cinco agentes. La documentación y las evidencias están en [`docs/2.0/README.md`](docs/2.0/README.md). La v2.0 está publicada en la misma URL de la v1 desde el 16 de diciembre de 2026.
 
-- **Demo pública (v1):** [lumina-learn-web.netlify.app](https://lumina-learn-web.netlify.app)
-- **API (v1):** [lumina-learn-api.onrender.com](https://lumina-learn-api.onrender.com)
-- **Estado de la v1:** frontend en Netlify, backend y PostgreSQL en Render.
+- **Demo pública (v2.0):** [lumina-learn-web.netlify.app](https://lumina-learn-web.netlify.app)
+- **API (v2.0):** [lumina-learn-api.onrender.com](https://lumina-learn-api.onrender.com)
+- **Estado:** frontend en Netlify, backend y PostgreSQL en Render, desplegados desde la rama `deploy`.
 
 ![Landing y panel de Lumina Learn](capturas/revision-landing-desktop.png)
 
@@ -43,7 +43,8 @@ La rama `v2.0` incorpora:
 - ruta de cuatro cursos, progreso por alias y coach de análisis simulado;
 - workspace de negocio con las vistas Hoy, Mi ruta, Coach IA, Práctica, Progreso e Historial;
 - pruebas de frontend 119/119, backend 21/21 y build correcto;
-- cuatro cambios OpenSpec archivados y cuatro specs principales validadas.
+- cuatro cambios OpenSpec archivados y cuatro specs principales validadas;
+- despliegue público verificado en Netlify y Render, con capturas en `docs/2.0/evidencias/05-app/despliegue-*.png`.
 
 El detalle, las capturas y la matriz de la rúbrica están en [`docs/2.0/README.md`](docs/2.0/README.md).
 
@@ -184,7 +185,7 @@ La aplicación queda en `http://localhost:4200` y consume la API en `http://loca
 
 ### Demo rápida
 
-> La demo preparada incluye 21 registros de `luna_42`, `mateo_07` y `sofia_19`; las capturas de `capturas/demo-*.png` muestran ese estado. La instancia pública se actualiza al desplegar la rama `deploy`.
+> La demo preparada incluye 21 registros de `luna_42`, `mateo_07` y `sofia_19`; las capturas de `capturas/demo-*.png` muestran ese estado. La instancia pública se actualizó a la v2.0 el 16 de diciembre de 2026 al desplegar la rama `deploy`; la verificación está en [`docs/2.0/evidencias/05-app/README.md`](docs/2.0/evidencias/05-app/README.md).
 
 1. Para una base local vacía, registra una práctica manual. Cuando aparezca **Plan de hoy**, pulsa **Cargar demo (21 prácticas)**; la vista queda en **Todos los alias** para comparar los tres perfiles.
 2. Revisa el plan, el progreso por tema, el ritmo semanal y cambia la **Vista** entre `luna_42`, `mateo_07` y `sofia_19`.

@@ -136,8 +136,10 @@ No se implementa una funcionalidad sin un cambio OpenSpec aprobado. Los artefact
 - `v2.0` es la rama de integración de la fase 2.0.
 - Cada funcionalidad se desarrolla en una rama `feature/2.0-*`.
 - Las ramas feature se integran en `v2.0` después de QA.
-- `main` y `deploy` pertenecen a la v1; no se modifican desde la v2.0.
-- No se hace commit directo en `main` ni `deploy`.
+- `main` pertenece a la v1 y no se modifica desde la v2.0.
+- `deploy` publica la versión actual en Netlify y Render; al cierre de la fase 2.0 se reemplazó con autorización por el merge de `v2.0`.
+- La v1 se conserva en `main`, en la rama `backup/v1-deploy` y en la etiqueta `v1-public-deploy`.
+- No se hace commit directo en `main` ni `deploy`; los cambios llegan por merge desde `v2.0`.
 - Antes de un commit: revisar `git diff`, ejecutar pruebas y no incluir secretos.
 - Los mensajes de commit usan prefijos `feat:`, `fix:`, `test:`, `docs:` o `chore:`.
 

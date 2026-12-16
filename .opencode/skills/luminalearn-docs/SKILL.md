@@ -24,8 +24,8 @@ description: Documentación y evidencias de Lumina Learn 2.0. Úsala para alinea
 - La fuente de verdad de las pruebas es el informe de QA y la salida de los comandos; no copiar cifras de una diapositiva antigua.
 - Cada cambio archivado debe aparecer con su spec principal y su rama.
 - Cada captura debe estar en `docs/2.0/evidencias/` y tener una nota de escenario, fecha y fuente.
-- La demo local, la API real y los fixtures son cosas distintas: declararlo en la misma frase.
-- La v1 se conserva en `main` y `deploy`; la v2.0 se documenta sin reescribir la explicación de la v1.
+- La demo local, la API real, los fixtures y la demo pública son cosas distintas: declararlo en la misma frase.
+- La v1 se conserva en `main` y en el historial de Git; `deploy` publica la v2.0 y la documentación no reescribe la explicación de la v1.
 - No incluir secretos, tokens, contraseñas, cadenas de conexión completas ni datos personales.
 - No afirmar un despliegue, una captura o una prueba que no exista.
 

@@ -47,4 +47,4 @@ Verificación independiente del agente QA y hallazgos reales de Lumina Learn 2.0
 - En la feature 3 las capturas se revisaron por metadatos, dimensiones y coherencia con la app; el orquestador completó la inspección visual individual de las 9 capturas antes de cerrar la presentación.
 - Las capturas del workspace son anteriores a los últimos ajustes de contraste; la estructura se mantiene y el contraste final está medido en `05-app/README.md`.
 - El flujo del workspace se verificó con fixtures deterministas, no con PostgreSQL real; la integración del backend ya estaba cubierta por los flujos 1–3.
-- El despliegue público corresponde al cierre de la fase.
+- El despliegue público se verificó el **16 de diciembre de 2026** en <https://lumina-learn-web.netlify.app/>; frontend y API responden desde la rama `deploy` y las capturas están en `05-app/despliegue-*.png`.
