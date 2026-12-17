@@ -14,8 +14,8 @@
 3. `AGENTS.md` y reglas compartidas.
 4. Sistema multiagente y límites de edición: orquestador, backend, frontend, QA y documentación.
 5. Skills: convenciones antes de escribir código, incluida `luminalearn-docs`.
-6. OpenSpec: instalación, configuración, estructura, cuatro cambios y validación estricta.
-7. Ciclo OpenSpec y trabajo por ramas.
+6. OpenSpec: qué se configura en el YAML, estructura, uso real de la CLI, cuatro cambios, validación estricta y trazabilidad.
+7. Ciclo OpenSpec aplicado y explicación llana de las features de sesión y repaso.
 8. Funcionalidad nueva: sesión adaptativa de cinco ejercicios.
 9. Contrato de la sesión y `sessionId` en la API.
 10. Mejora significativa: cola de repaso priorizada.
