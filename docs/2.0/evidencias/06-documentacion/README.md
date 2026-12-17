@@ -22,6 +22,7 @@ El agente se incorporó al equipo para que la entrega final no dependiera solo d
 - Alineó `docs/2.0/README.md`, `README.md`, `01-orquestador`, `03-frontend`, `04-qa` y la presentación.
 - Añadió la matriz de los ocho criterios de la rúbrica.
 - Actualizó la presentación y regeneró el PDF.
+- Reescribió las diapositivas 6 y 7 en lenguaje llano: separó la configuración de `config.yaml` del uso real de OpenSpec (CLI, cambios, validación estricta y trazabilidad) y explicó las features de sesión y repaso.
 
 No se inventaron capturas ni sesiones. La intervención se verifica por los archivos actualizados y por el diff del cierre documental; no se añadió una captura de sesión artificial.
 
